@@ -1,5 +1,5 @@
 {
- "generisano": "2026-12-01T13:14:54.820515+00:00",
+ "generisano": "2026-12-01T19:39:04.903104+00:00",
  "sportisti": [
   {
    "ime": "Dušan Vlahović",
@@ -232,7 +232,7 @@
     ]
    },
    "sledeca": {
-    "datum": "2026-12-03T00:00Z",
+    "datum": "2026-12-03T00:00:00.000+00:00",
     "takmicenje": "NBA",
     "mec": "Philadelphia 76ers - Denver Nuggets"
    }
@@ -297,7 +297,7 @@
     ]
    },
    "sledeca": {
-    "datum": "2026-12-02T01:30Z",
+    "datum": "2026-12-02T01:30:00.000+00:00",
     "takmicenje": "NBA",
     "mec": "Houston Rockets - Toronto Raptors"
    }
