@@ -1,13 +1,15 @@
 {
-  "_napomena": "ID-eve nadji komandom: python sportisti_jutro.py --nadji fudbal \"Vlahovic\"  (ili kosarka / tenis / tim). Igraci bez ID-a se preskacu.",
-  "fudbal": [
-    { "ime": "Dušan Vlahović", "player_id": null, "team_id": null },
-    { "ime": "Aleksandar Mitrović", "player_id": null, "team_id": null }
-  ],
-  "kosarka_nba": [
-    { "ime": "Nikola Jokić", "player_id": null, "team_id": null }
-  ],
-  "tenis": [
-    { "ime": "Novak Đoković", "player_id": null }
-  ]
+ "_uputstvo": "Novog sportistu nadji komandom: python sportisti_jutro.py --nadji \"Ime Prezime\" i dodaj red ispod. sport: fudbal, kosarka (NBA) ili tenis (ATP).",
+ "sportisti": [
+  { "ime": "Dušan Vlahović", "sport": "fudbal", "espn_id": "235677" },
+  { "ime": "Aleksandar Mitrović", "sport": "fudbal", "espn_id": "183209" },
+  { "ime": "Sergej Milinković-Savić", "sport": "fudbal", "espn_id": "211141" },
+  { "ime": "Strahinja Pavlović", "sport": "fudbal", "espn_id": "290375" },
+  { "ime": "Nikola Jokić", "sport": "kosarka", "espn_id": "3112335" },
+  { "ime": "Bogdan Bogdanović", "sport": "kosarka", "espn_id": "3037789" },
+  { "ime": "Nikola Jović", "sport": "kosarka", "espn_id": "4997528" },
+  { "ime": "Novak Đoković", "sport": "tenis", "espn_id": "296" },
+  { "ime": "Hamad Međedović", "sport": "tenis", "espn_id": "8325" },
+  { "ime": "Miomir Kecmanović", "sport": "tenis", "espn_id": "2874" }
+ ]
 }
