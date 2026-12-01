@@ -28,7 +28,14 @@ h1{font-size:clamp(38px,6vw,64px);line-height:1;margin:0;font-weight:700;letter-
 .meta{display:flex;flex-wrap:wrap;gap:8px 24px;margin:20px 0 0;padding-bottom:28px;font-size:14px;color:#dbe5f2}
 .meta b{color:#fff;font-weight:600}
 .band{padding:clamp(24px,3vw,40px) max(5vw,16px)}
-.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.tools{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:24px}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.search{position:relative;flex:1 1 260px;max-width:420px}
+.search input{width:100%;font:16px Inter,sans-serif;min-height:44px;padding:0 40px 0 16px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.search input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.search button{position:absolute;right:4px;top:4px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:var(--muted);font-size:20px;cursor:pointer}
+.search input::-webkit-search-cancel-button{display:none;-webkit-appearance:none}
+.count{font-size:14px;color:var(--muted);margin:-8px 0 12px}
 .filters button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .filters button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
 .filters button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -75,15 +82,19 @@ footer{padding:24px max(5vw,16px) 40px;font-size:13px;color:var(--muted)}
 </div></header>
 
 <main class="band"><div class="wrap">
+  <div class="tools">
+  <div class="search"><input id="q" type="search" placeholder="Pretraži igrača, klub ili ligu" aria-label="Pretraga" autocomplete="off"><button id="qx" type="button" aria-label="Obriši pretragu" hidden>×</button></div>
   <div class="filters" id="filters" role="group" aria-label="Sport">
     <button data-f="sve" aria-pressed="true">Svi</button>
     <button data-f="fudbal" aria-pressed="false">Fudbal</button>
     <button data-f="kosarka" aria-pressed="false">Košarka</button>
     <button data-f="tenis" aria-pressed="false">Tenis</button>
   </div>
+  </div>
   <h2>Sledeća 2 dana</h2>
   <div class="sched" id="sched"></div>
   <h2>Sportisti</h2>
+  <p class="count" id="count"></p>
   <div class="grid" id="grid"></div>
   <p class="note" id="note" hidden>Podaci trenutno nisu dostupni. Pokušaj ponovo za nekoliko minuta.</p>
 </div></main>
@@ -101,7 +112,9 @@ const kad = s => { const x = d(s); return x ? `${fDan.format(x)} ${fSat.format(x
 const vrsta = s => (s.sport || "").startsWith("kosarka") ? "kosarka" : (s.sport || "");
 const SPORT = {fudbal:"Fudbal",kosarka:"Košarka",tenis:"Tenis"};
 
-let podaci = null, filter = "sve";
+let podaci = null, filter = "sve", upit = "";
+const norm = t => String(t || "").toLowerCase().replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/dj/g, "d");
+const pogodak = s => !upit || norm([s.ime, s.tim, s.sport, s.poslednja?.takmicenje, s.sledeca?.takmicenje].join(" ")).includes(upit);
 
 function stat(v, l){ return v === null || v === undefined ? "" : `<div class="stat"><div class="big">${esc(v)}</div><span>${l}</span></div>`; }
 
@@ -151,13 +164,19 @@ function raspored(lista){
 }
 
 function crtaj(){
-  const lista = podaci.sportisti.filter(s => filter === "sve" || vrsta(s) === filter);
-  document.getElementById("grid").innerHTML = lista.length ? lista.map(kartica).join("") : `<div class="empty">Nema sportista u ovoj kategoriji.</div>`;
+  const lista = podaci.sportisti.filter(s => (filter === "sve" || vrsta(s) === filter) && pogodak(s));
+  const ukupno = podaci.sportisti.length;
+  document.getElementById("count").textContent = lista.length === ukupno ? `${ukupno} sportista` : `Prikazano ${lista.length} od ${ukupno}`;
+  document.getElementById("grid").innerHTML = lista.length ? lista.map(kartica).join("") : `<div class="empty">Nijedan sportista ne odgovara pretrazi.</div>`;
   document.getElementById("sched").innerHTML = raspored(lista);
   const g = d(podaci.generisano);
   document.getElementById("upd").textContent = g ? fPun.format(g) : "—";
 }
 
+const q = document.getElementById("q"), qx = document.getElementById("qx");
+q.addEventListener("input", () => { upit = norm(q.value.trim()); qx.hidden = !q.value; if (podaci) crtaj(); });
+qx.addEventListener("click", () => { q.value = ""; upit = ""; qx.hidden = true; q.focus(); if (podaci) crtaj(); });
+document.addEventListener("keydown", e => { if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); } });
 document.getElementById("filters").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
   filter = b.dataset.f;
