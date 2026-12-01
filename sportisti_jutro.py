@@ -241,6 +241,7 @@ def tenis(igrac):
 
 # ---------------------------------------------------------------- automatsko otkrivanje (NBA)
 
+DIAG = {}
 SRBIJA = {"serbia", "srb", "srbija"}
 
 
@@ -267,6 +268,13 @@ def nba_srbi():
             igraci = [x for grupa in igraci for x in grupa.get("items", [])]
         for a in igraci:
             srbin = je_srbin(a)
+            if str(a.get("id")) == "4997528":
+                DIAG["roster"] = {k: a.get(k) for k in ("displayName", "citizenship", "birthPlace", "flag")}
+                try:
+                    pr = get(f"{WEB}/sports/basketball/nba/athletes/4997528").get("athlete", {})
+                    DIAG["profil"] = {k: pr.get(k) for k in ("citizenship", "displayBirthPlace", "birthPlace", "flag", "citizenshipCountry")}
+                except Exception as e:
+                    DIAG["err"] = repr(e)
             rodjen = str((a.get("birthPlace") or {}).get("country") or "").strip().lower()
             if not srbin and rodjen not in ("usa", "united states", ""):
                 # rođen van SAD: proveri državljanstvo na profilu igrača (npr. Jović, rođen u Engleskoj)
@@ -309,6 +317,7 @@ def main():
         try:
             svi = nba_srbi()
             izvestaj["nba_srbi_u_ligi"] = [n["ime"] for n in svi]
+            izvestaj["diag"] = DIAG
             novi = [n for n in svi if n["espn_id"] not in poznati]
             for n in novi:
                 print(f"NOVO   {n['ime']} (NBA, automatski dodat)")
