@@ -6,6 +6,7 @@ Naši u svetu: povlači učinak srpskih sportista sa javnih ESPN podataka (bez A
 
 Napomena: ESPN ove podatke ne nudi kao zvanični API, pa format može da se promeni.
 Skript zato hvata greške po igraču, da jedan problem ne obori ceo izveštaj.
+Osvežavanje: 07:00 i 20:00 (GitHub Actions, .github/workflows/osvezi.yml).
 """
 
 import json
