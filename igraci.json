@@ -1,0 +1,13 @@
+{
+  "_napomena": "ID-eve nadji komandom: python sportisti_jutro.py --nadji fudbal \"Vlahovic\"  (ili kosarka / tenis / tim). Igraci bez ID-a se preskacu.",
+  "fudbal": [
+    { "ime": "Dušan Vlahović", "player_id": null, "team_id": null },
+    { "ime": "Aleksandar Mitrović", "player_id": null, "team_id": null }
+  ],
+  "kosarka_nba": [
+    { "ime": "Nikola Jokić", "player_id": null, "team_id": null }
+  ],
+  "tenis": [
+    { "ime": "Novak Đoković", "player_id": null }
+  ]
+}

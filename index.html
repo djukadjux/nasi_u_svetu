@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naši u svetu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: jutarnje sportske novine, jasno i brzo za citanje
+   IDEA: semafor (scoreboard) - svaka kartica je mala tabla sa rezultatom
+   PICTURE: traka "Danas i sutra igraju" + mreza kartica sa velikim brojkama
+   COLOUR and TYPE: drzavna crvena, tamnoplava, bela; Barlow Condensed za brojke, Inter za tekst
+   LAYOUT: plava traka zaglavlja, filteri, raspored, mreza kartica */
+:root{color-scheme:light dark;
+  --bg:light-dark(#f4f5f8,#0a1220);--card:light-dark(#fff,#111c30);--ink:light-dark(#0b1628,#eef2f8);
+  --muted:light-dark(#5b6678,#9aa6ba);--line:light-dark(#e1e5ec,#1f2c44);
+  --blue:#0c4076;--red:#c6363c;--win:light-dark(#127a46,#4fd18b);--loss:light-dark(#b42d33,#ff7a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.num,h1,h2,.big{font-family:"Barlow Condensed",Inter,sans-serif}
+header{background:var(--blue);color:#fff;padding:clamp(24px,4vw,48px) max(5vw,16px) 0;position:relative;overflow:hidden}
+header::after{content:"";position:absolute;inset:auto 0 0 0;height:6px;background:linear-gradient(90deg,var(--red) 0 33.3%,var(--blue) 33.3% 66.6%,#fff 66.6%)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-size:clamp(38px,6vw,64px);line-height:1;margin:0;font-weight:700;letter-spacing:.5px}
+.sub{color:#c9d7ea;margin:8px 0 0;font-size:16px}
+.meta{display:flex;flex-wrap:wrap;gap:8px 24px;margin:20px 0 0;padding-bottom:28px;font-size:14px;color:#dbe5f2}
+.meta b{color:#fff;font-weight:600}
+.band{padding:clamp(24px,3vw,40px) max(5vw,16px)}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.filters button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--red);border-color:var(--red);color:#fff}
+.filters button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h2{font-size:28px;margin:0 0 12px;font-weight:700}
+.sched{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:6px 18px;margin-bottom:32px}
+.row{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.row:last-child{border-bottom:0}
+.row .t{font:700 22px "Barlow Condensed",sans-serif;white-space:nowrap}
+.row .t small{display:block;font:500 12px Inter,sans-serif;color:var(--muted)}
+.row .who{font-weight:600}.row .what{color:var(--muted);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.top{padding:16px 18px 0;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.name{font:700 26px/1.05 "Barlow Condensed",sans-serif}
+.tag{font-size:13px;color:var(--muted);white-space:nowrap}
+.last{padding:10px 18px 16px;flex:1}
+.match{font-weight:600;font-size:15px}
+.ctx{font-size:13px;color:var(--muted);margin-top:2px}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px}
+.stat .big{font-size:34px;font-weight:700;line-height:1}
+.stat span{display:block;font-size:13px;color:var(--muted)}
+.res{display:inline-block;font:700 13px Inter,sans-serif;padding:2px 8px;border-radius:6px;margin-left:6px}
+.res.w{color:var(--win);background:color-mix(in srgb,var(--win) 14%,transparent)}
+.res.l{color:var(--loss);background:color-mix(in srgb,var(--loss) 14%,transparent)}
+.dnp{color:var(--muted);font-style:italic;margin-top:10px}
+.next{border-top:1px solid var(--line);padding:12px 18px;font-size:14px;display:flex;gap:10px;align-items:baseline;background:color-mix(in srgb,var(--blue) 6%,transparent)}
+.next b{font:700 18px "Barlow Condensed",sans-serif;white-space:nowrap;color:var(--red)}
+.empty{color:var(--muted);padding:24px 0}
+.note{font-size:13px;color:var(--muted);margin-top:28px}
+footer{padding:24px max(5vw,16px) 40px;font-size:13px;color:var(--muted)}
+@media(prefers-reduced-motion:no-preference){.card{animation:in .35s ease both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <h1>Naši u svetu</h1>
+  <p class="sub">Učinak srpskih sportista sa poslednjih utakmica i šta ih čeka sledeće</p>
+  <div class="meta"><div>Ažurirano: <b id="upd">—</b></div><div>Osvežava se svakog dana u <b>07:00</b> i <b>20:00</b></div></div>
+</div></header>
+
+<main class="band"><div class="wrap">
+  <div class="filters" id="filters" role="group" aria-label="Sport">
+    <button data-f="sve" aria-pressed="true">Svi</button>
+    <button data-f="fudbal" aria-pressed="false">Fudbal</button>
+    <button data-f="kosarka" aria-pressed="false">Košarka</button>
+    <button data-f="tenis" aria-pressed="false">Tenis</button>
+  </div>
+  <h2>Sledeća 2 dana</h2>
+  <div class="sched" id="sched"></div>
+  <h2>Sportisti</h2>
+  <div class="grid" id="grid"></div>
+  <p class="note" id="note" hidden>Prikazani su primer podaci. Pravi podaci se pojavljuju kada skript prvi put napravi data/latest.json.</p>
+</div></main>
+<footer><div class="wrap">Podaci: API-Football, API-NBA, balldontlie ATP.</div></footer>
+
+<script>
+{
+const PRIMER = {"generisano":"2026-12-01T06:00:00Z","sportisti":[
+ {"ime":"Dušan Vlahović","sport":"fudbal","poslednja":{"datum":"2026-11-30T19:45:00Z","takmicenje":"Serie A","mec":"Juventus 2:1 Inter","ucinak":{"minuta":90,"ocena":"8.1","golovi":1,"asistencije":0,"suteva_u_okvir":3,"zuti":0,"crveni":0}},"sledeca":{"datum":"2026-12-02T17:00:00Z","takmicenje":"Serie A","mec":"Roma - Juventus"}},
+ {"ime":"Aleksandar Mitrović","sport":"fudbal","poslednja":{"datum":"2026-11-29T15:00:00Z","takmicenje":"Liga","mec":"Tim A 0:0 Tim B","ucinak":"nije igrao"},"sledeca":{"datum":"2026-12-05T15:00:00Z","takmicenje":"Liga","mec":"Tim B - Tim C"}},
+ {"ime":"Nikola Jokić","sport":"kosarka (NBA)","poslednja":{"datum":"2026-11-30T03:00:00Z","mec":"Denver Nuggets 121:110 LA Lakers","ucinak":{"minuta":"36","poeni":28,"skokovi":14,"asistencije":11,"ukradene":2,"blokade":1,"sut_iz_igre":"11/18","trojke":"2/4","plus_minus":"+9"}},"sledeca":{"datum":"2026-12-02T02:00:00Z","mec":"Utah Jazz @ Denver Nuggets"}},
+ {"ime":"Novak Đoković","sport":"tenis","rang":{"pozicija":4,"bodovi":5000},"poslednja":{"datum":"2026-11-16T18:00:00Z","turnir":"ATP Finals","runda":"Finale","protivnik":"Jannik Sinner","rezultat":"6-4 6-4","pobeda":false}}
+]};
+
+const TZ = "Europe/Belgrade";
+const fDan = new Intl.DateTimeFormat("sr-Latn-RS",{timeZone:TZ,weekday:"short",day:"numeric",month:"numeric"});
+const fSat = new Intl.DateTimeFormat("sr-Latn-RS",{timeZone:TZ,hour:"2-digit",minute:"2-digit"});
+const fPun = new Intl.DateTimeFormat("sr-Latn-RS",{timeZone:TZ,day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"});
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const d = s => { const x = new Date(s); return isNaN(x) ? null : x; };
+const kad = s => { const x = d(s); return x ? `${fDan.format(x)} ${fSat.format(x)}` : esc(s || ""); };
+const vrsta = s => (s.sport || "").startsWith("kosarka") ? "kosarka" : (s.sport || "");
+const SPORT = {fudbal:"Fudbal",kosarka:"Košarka",tenis:"Tenis"};
+
+let podaci = null, filter = "sve";
+
+function stat(v, l){ return v === null || v === undefined ? "" : `<div class="stat"><div class="big">${esc(v)}</div><span>${l}</span></div>`; }
+
+function ucinak(s){
+  const p = s.poslednja; if (!p) return `<p class="dnp">Nema odigranih utakmica u sezoni.</p>`;
+  const u = p.ucinak, k = vrsta(s);
+  if (k === "tenis"){
+    const r = p.pobeda ? `<span class="res w">Pobeda</span>` : `<span class="res l">Poraz</span>`;
+    return `<div class="match">vs ${esc(p.protivnik)} ${r}</div>
+      <div class="ctx">${esc(p.turnir)} · ${esc(p.runda)} · ${kad(p.datum)}</div>
+      <div class="stats">${stat(p.rezultat,"rezultat")}${s.rang ? stat(s.rang.pozicija+".","ATP rang") : ""}</div>`;
+  }
+  let html = `<div class="match">${esc(p.mec)}</div><div class="ctx">${p.takmicenje ? esc(p.takmicenje)+" · " : ""}${kad(p.datum)}</div>`;
+  if (!u || typeof u === "string") return html + `<p class="dnp">${esc(u || "Nema statistike")}</p>`;
+  if (k === "fudbal"){
+    html += `<div class="stats">${stat(u.golovi,"golovi")}${stat(u.asistencije,"asist.")}${stat(u.minuta+"'","minuta")}${stat(u.ocena,"ocena")}${stat(u.suteva_u_okvir,"šut u okvir")}</div>`;
+    if (u.zuti || u.crveni) html += `<div class="ctx">Kartoni: ${u.zuti ? "žuti " : ""}${u.crveni ? "crveni" : ""}</div>`;
+  } else {
+    html += `<div class="stats">${stat(u.poeni,"poena")}${stat(u.skokovi,"skokova")}${stat(u.asistencije,"asist.")}${stat(u.minuta,"minuta")}</div>
+      <div class="ctx">Šut ${esc(u.sut_iz_igre)} · trojke ${esc(u.trojke)} · ukr. ${esc(u.ukradene)} · blok. ${esc(u.blokade)} · +/- ${esc(u.plus_minus)}</div>`;
+  }
+  return html;
+}
+
+function kartica(s){
+  if (s.greska) return `<article class="card"><div class="top"><div class="name">${esc(s.ime)}</div></div><div class="last"><p class="dnp">Podaci trenutno nisu dostupni.</p></div></article>`;
+  const n = s.sledeca;
+  const opisNext = n ? esc(n.mec || [n.turnir, n.runda, n.protivnik && "vs " + n.protivnik].filter(Boolean).join(" · ")) : "";
+  return `<article class="card">
+    <div class="top"><div class="name">${esc(s.ime)}</div><div class="tag">${SPORT[vrsta(s)] || esc(s.sport)}</div></div>
+    <div class="last">${ucinak(s)}</div>
+    ${n ? `<div class="next"><b>${kad(n.datum)}</b><span>${opisNext}</span></div>` : ""}
+  </article>`;
+}
+
+function raspored(lista){
+  const sada = Date.now(), granica = sada + 48*3600e3;
+  const r = lista.filter(s => s.sledeca && d(s.sledeca.datum))
+    .map(s => ({s, t:d(s.sledeca.datum)}))
+    .filter(x => x.t.getTime() >= sada - 3*3600e3 && x.t.getTime() <= granica)
+    .sort((a,b) => a.t - b.t);
+  if (!r.length) return `<div class="empty">Niko od praćenih sportista ne igra u naredna 2 dana.</div>`;
+  return r.map(({s,t}) => `<div class="row"><div class="t">${fSat.format(t)}<small>${fDan.format(t)}</small></div>
+    <div><div class="who">${esc(s.ime)}</div><div class="what">${esc(s.sledeca.mec || [s.sledeca.turnir, s.sledeca.protivnik && "vs " + s.sledeca.protivnik].filter(Boolean).join(" · "))}</div></div></div>`).join("");
+}
+
+function crtaj(){
+  const lista = podaci.sportisti.filter(s => filter === "sve" || vrsta(s) === filter);
+  document.getElementById("grid").innerHTML = lista.length ? lista.map(kartica).join("") : `<div class="empty">Nema sportista u ovoj kategoriji.</div>`;
+  document.getElementById("sched").innerHTML = raspored(lista);
+  const g = d(podaci.generisano);
+  document.getElementById("upd").textContent = g ? fPun.format(g) : "—";
+}
+
+document.getElementById("filters").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  filter = b.dataset.f;
+  for (const x of document.querySelectorAll("#filters button")) x.setAttribute("aria-pressed", x === b);
+  try { localStorage.setItem("filter", filter); } catch {}
+  if (podaci) crtaj();
+});
+try { const f = localStorage.getItem("filter"); if (f) document.querySelector(`#filters [data-f="${f}"]`)?.click(); } catch {}
+
+fetch("data/latest.json", {cache:"no-store"})
+  .then(r => { if (!r.ok) throw 0; return r.json(); })
+  .then(j => { podaci = j; })
+  .catch(() => { podaci = PRIMER; document.getElementById("note").hidden = false; })
+  .finally(crtaj);
+}
+</script>
+</body>
+</html>
