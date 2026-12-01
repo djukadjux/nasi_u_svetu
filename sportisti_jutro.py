@@ -263,13 +263,19 @@ def nba_srbi():
             print(f"  sastav tima {tid} nedostupan: {e!r}")
             continue
         igraci = sastav.get("athletes") or []
-        if tid == "7" and igraci:  # privremena dijagnostika
-            a0 = igraci[0] if "items" not in igraci[0] else igraci[0]["items"][0]
-            print("DIAG", json.dumps({k: a0.get(k) for k in ("displayName", "citizenship", "birthPlace", "flag")})[:400])
         if igraci and isinstance(igraci[0], dict) and "items" in igraci[0]:  # stariji format po pozicijama
             igraci = [x for grupa in igraci for x in grupa.get("items", [])]
         for a in igraci:
-            if je_srbin(a):
+            srbin = je_srbin(a)
+            rodjen = str((a.get("birthPlace") or {}).get("country") or "").strip().lower()
+            if not srbin and rodjen not in ("usa", "united states", ""):
+                # rođen van SAD: proveri državljanstvo na profilu igrača (npr. Jović, rođen u Engleskoj)
+                try:
+                    profil = get(f"{WEB}/sports/basketball/nba/athletes/{a.get('id')}").get("athlete", {})
+                    srbin = je_srbin(profil)
+                except Exception:
+                    pass
+            if srbin:
                 nadjeni.append({"ime": a.get("displayName") or a.get("fullName"), "sport": "kosarka",
                                 "espn_id": str(a.get("id")), "auto": True})
     return nadjeni
