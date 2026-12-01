@@ -53,9 +53,13 @@ h2{font-size:28px;margin:0 0 12px;font-weight:700}
 .res{display:inline-block;font:700 13px Inter,sans-serif;padding:2px 8px;border-radius:6px;margin-left:6px}
 .res.w{color:var(--win);background:color-mix(in srgb,var(--win) 14%,transparent)}
 .res.l{color:var(--loss);background:color-mix(in srgb,var(--loss) 14%,transparent)}
+.lbl{font-size:12px;color:var(--muted);margin-bottom:2px}
+.res.d{color:var(--muted);background:color-mix(in srgb,var(--muted) 14%,transparent)}
+.more{margin-top:10px}
+.next small{color:var(--muted)}
 .dnp{color:var(--muted);font-style:italic;margin-top:10px}
 .next{border-top:1px solid var(--line);padding:12px 18px;font-size:14px;display:flex;gap:10px;align-items:baseline;background:color-mix(in srgb,var(--blue) 6%,transparent)}
-.next b{font:700 18px "Barlow Condensed",sans-serif;white-space:nowrap;color:var(--red)}
+.next b{flex:none;font:700 18px "Barlow Condensed",sans-serif;white-space:nowrap;color:var(--red)}
 .empty{color:var(--muted);padding:24px 0}
 .note{font-size:13px;color:var(--muted);margin-top:28px}
 footer{padding:24px max(5vw,16px) 40px;font-size:13px;color:var(--muted)}
@@ -80,19 +84,12 @@ footer{padding:24px max(5vw,16px) 40px;font-size:13px;color:var(--muted)}
   <div class="sched" id="sched"></div>
   <h2>Sportisti</h2>
   <div class="grid" id="grid"></div>
-  <p class="note" id="note" hidden>Prikazani su primer podaci. Pravi podaci se pojavljuju kada skript prvi put napravi data/latest.json.</p>
+  <p class="note" id="note" hidden>Podaci trenutno nisu dostupni. Pokušaj ponovo za nekoliko minuta.</p>
 </div></main>
-<footer><div class="wrap">Podaci: API-Football, API-NBA, balldontlie ATP.</div></footer>
+<footer><div class="wrap">Podaci: ESPN. Fudbal: svi klubovi i takmičenja · Košarka: NBA · Tenis: ATP.</div></footer>
 
 <script>
 {
-const PRIMER = {"generisano":"2026-12-01T06:00:00Z","sportisti":[
- {"ime":"Dušan Vlahović","sport":"fudbal","poslednja":{"datum":"2026-11-30T19:45:00Z","takmicenje":"Serie A","mec":"Juventus 2:1 Inter","ucinak":{"minuta":90,"ocena":"8.1","golovi":1,"asistencije":0,"suteva_u_okvir":3,"zuti":0,"crveni":0}},"sledeca":{"datum":"2026-12-02T17:00:00Z","takmicenje":"Serie A","mec":"Roma - Juventus"}},
- {"ime":"Aleksandar Mitrović","sport":"fudbal","poslednja":{"datum":"2026-11-29T15:00:00Z","takmicenje":"Liga","mec":"Tim A 0:0 Tim B","ucinak":"nije igrao"},"sledeca":{"datum":"2026-12-05T15:00:00Z","takmicenje":"Liga","mec":"Tim B - Tim C"}},
- {"ime":"Nikola Jokić","sport":"kosarka (NBA)","poslednja":{"datum":"2026-11-30T03:00:00Z","mec":"Denver Nuggets 121:110 LA Lakers","ucinak":{"minuta":"36","poeni":28,"skokovi":14,"asistencije":11,"ukradene":2,"blokade":1,"sut_iz_igre":"11/18","trojke":"2/4","plus_minus":"+9"}},"sledeca":{"datum":"2026-12-02T02:00:00Z","mec":"Utah Jazz @ Denver Nuggets"}},
- {"ime":"Novak Đoković","sport":"tenis","rang":{"pozicija":4,"bodovi":5000},"poslednja":{"datum":"2026-11-16T18:00:00Z","turnir":"ATP Finals","runda":"Finale","protivnik":"Jannik Sinner","rezultat":"6-4 6-4","pobeda":false}}
-]};
-
 const TZ = "Europe/Belgrade";
 const fDan = new Intl.DateTimeFormat("sr-Latn-RS",{timeZone:TZ,weekday:"short",day:"numeric",month:"numeric"});
 const fSat = new Intl.DateTimeFormat("sr-Latn-RS",{timeZone:TZ,hour:"2-digit",minute:"2-digit"});
@@ -107,23 +104,26 @@ let podaci = null, filter = "sve";
 
 function stat(v, l){ return v === null || v === undefined ? "" : `<div class="stat"><div class="big">${esc(v)}</div><span>${l}</span></div>`; }
 
+const ISHOD = {pobeda:"w", poraz:"l", "nerešeno":"d"};
+
 function ucinak(s){
-  const p = s.poslednja; if (!p) return `<p class="dnp">Nema odigranih utakmica u sezoni.</p>`;
-  const u = p.ucinak, k = vrsta(s);
-  if (k === "tenis"){
-    const r = p.pobeda ? `<span class="res w">Pobeda</span>` : `<span class="res l">Poraz</span>`;
-    return `<div class="match">vs ${esc(p.protivnik)} ${r}</div>
-      <div class="ctx">${esc(p.turnir)} · ${esc(p.runda)} · ${kad(p.datum)}</div>
-      <div class="stats">${stat(p.rezultat,"rezultat")}${s.rang ? stat(s.rang.pozicija+".","ATP rang") : ""}</div>`;
-  }
-  let html = `<div class="match">${esc(p.mec)}</div><div class="ctx">${p.takmicenje ? esc(p.takmicenje)+" · " : ""}${kad(p.datum)}</div>`;
-  if (!u || typeof u === "string") return html + `<p class="dnp">${esc(u || "Nema statistike")}</p>`;
-  if (k === "fudbal"){
-    html += `<div class="stats">${stat(u.golovi,"golovi")}${stat(u.asistencije,"asist.")}${stat(u.minuta+"'","minuta")}${stat(u.ocena,"ocena")}${stat(u.suteva_u_okvir,"šut u okvir")}</div>`;
-    if (u.zuti || u.crveni) html += `<div class="ctx">Kartoni: ${u.zuti ? "žuti " : ""}${u.crveni ? "crveni" : ""}</div>`;
+  const p = s.poslednja;
+  let html = "";
+  if (p){
+    const ish = p.ishod ? `<span class="res ${ISHOD[p.ishod] || "d"}">${esc(p.ishod)}</span>` : "";
+    html += `<div class="lbl">Poslednji nastup</div><div class="match">${esc(p.mec)} ${ish}</div>
+      <div class="ctx">${[p.takmicenje, p.runda, kad(p.datum) , p.uloga].filter(Boolean).map(x => x === kad(p.datum) ? x : esc(x)).join(" · ")}</div>`;
+    const gl = (p.glavne || []).map(x => stat(x.v, esc(x.l))).join("");
+    const rang = s.rang ? stat(s.rang.pozicija + ".", "ATP rang") : "";
+    if (gl || rang) html += `<div class="stats">${gl}${rang}</div>`;
+    if ((p.ostalo || []).length) html += `<div class="ctx more">${p.ostalo.map(x => `${esc(x.l)} ${esc(x.v)}`).join(" · ")}</div>`;
+  } else if (s.rang){
+    const pomak = s.rang.prethodna && s.rang.prethodna !== s.rang.pozicija
+      ? (s.rang.prethodna > s.rang.pozicija ? `▲ ${s.rang.prethodna - s.rang.pozicija}` : `▼ ${s.rang.pozicija - s.rang.prethodna}`) : "bez promene";
+    html += `<div class="stats">${stat(s.rang.pozicija + ".", "ATP rang")}${stat(Math.round(s.rang.bodovi), "bodova")}</div>
+      <div class="ctx">${esc(pomak)} u odnosu na prethodnu listu · trenutno nema mečeva</div>`;
   } else {
-    html += `<div class="stats">${stat(u.poeni,"poena")}${stat(u.skokovi,"skokova")}${stat(u.asistencije,"asist.")}${stat(u.minuta,"minuta")}</div>
-      <div class="ctx">Šut ${esc(u.sut_iz_igre)} · trojke ${esc(u.trojke)} · ukr. ${esc(u.ukradene)} · blok. ${esc(u.blokade)} · +/- ${esc(u.plus_minus)}</div>`;
+    html += `<p class="dnp">Nema skorašnjih nastupa.</p>`;
   }
   return html;
 }
@@ -131,11 +131,10 @@ function ucinak(s){
 function kartica(s){
   if (s.greska) return `<article class="card"><div class="top"><div class="name">${esc(s.ime)}</div></div><div class="last"><p class="dnp">Podaci trenutno nisu dostupni.</p></div></article>`;
   const n = s.sledeca;
-  const opisNext = n ? esc(n.mec || [n.turnir, n.runda, n.protivnik && "vs " + n.protivnik].filter(Boolean).join(" · ")) : "";
   return `<article class="card">
-    <div class="top"><div class="name">${esc(s.ime)}</div><div class="tag">${SPORT[vrsta(s)] || esc(s.sport)}</div></div>
+    <div class="top"><div class="name">${esc(s.ime)}</div><div class="tag">${esc(s.tim || SPORT[vrsta(s)] || s.sport)}</div></div>
     <div class="last">${ucinak(s)}</div>
-    ${n ? `<div class="next"><b>${kad(n.datum)}</b><span>${opisNext}</span></div>` : ""}
+    ${n ? `<div class="next"><b>${kad(n.datum)}</b><span>${esc(n.mec)}${n.takmicenje ? ` <small>· ${esc(n.takmicenje)}</small>` : ""}</span></div>` : ""}
   </article>`;
 }
 
@@ -147,7 +146,7 @@ function raspored(lista){
     .sort((a,b) => a.t - b.t);
   if (!r.length) return `<div class="empty">Niko od praćenih sportista ne igra u naredna 2 dana.</div>`;
   return r.map(({s,t}) => `<div class="row"><div class="t">${fSat.format(t)}<small>${fDan.format(t)}</small></div>
-    <div><div class="who">${esc(s.ime)}</div><div class="what">${esc(s.sledeca.mec || [s.sledeca.turnir, s.sledeca.protivnik && "vs " + s.sledeca.protivnik].filter(Boolean).join(" · "))}</div></div></div>`).join("");
+    <div><div class="who">${esc(s.ime)}</div><div class="what">${esc(s.sledeca.mec)}${s.sledeca.takmicenje ? " · " + esc(s.sledeca.takmicenje) : ""}</div></div></div>`).join("");
 }
 
 function crtaj(){
@@ -170,7 +169,7 @@ try { const f = localStorage.getItem("filter"); if (f) document.querySelector(`#
 fetch("data/latest.json", {cache:"no-store"})
   .then(r => { if (!r.ok) throw 0; return r.json(); })
   .then(j => { podaci = j; })
-  .catch(() => { podaci = PRIMER; document.getElementById("note").hidden = false; })
+  .catch(() => { podaci = {sportisti: []}; document.getElementById("note").hidden = false; })
   .finally(crtaj);
 }
 </script>
