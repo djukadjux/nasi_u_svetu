@@ -239,6 +239,39 @@ def tenis(igrac):
     return out
 
 
+# ---------------------------------------------------------------- automatsko otkrivanje (NBA)
+
+SRBIJA = {"serbia", "srb", "srbija"}
+
+
+def je_srbin(a):
+    drzavljanstvo = str(a.get("citizenship") or "").strip().lower()
+    rodjen = str((a.get("birthPlace") or {}).get("country") or "").strip().lower()
+    zastava = str((a.get("flag") or {}).get("alt") or "").strip().lower()
+    return bool({drzavljanstvo, rodjen, zastava} & SRBIJA)
+
+
+def nba_srbi():
+    """Prolazi kroz sastave svih NBA timova i vraća igrače iz Srbije."""
+    nadjeni = []
+    timovi = get(f"{SITE}/basketball/nba/teams")["sports"][0]["leagues"][0]["teams"]
+    for t in timovi:
+        tid = t["team"]["id"]
+        try:
+            sastav = get(f"{SITE}/basketball/nba/teams/{tid}/roster")
+        except Exception as e:
+            print(f"  sastav tima {tid} nedostupan: {e!r}")
+            continue
+        igraci = sastav.get("athletes") or []
+        if igraci and isinstance(igraci[0], dict) and "items" in igraci[0]:  # stariji format po pozicijama
+            igraci = [x for grupa in igraci for x in grupa.get("items", [])]
+        for a in igraci:
+            if je_srbin(a):
+                nadjeni.append({"ime": a.get("displayName") or a.get("fullName"), "sport": "kosarka",
+                                "espn_id": str(a.get("id")), "auto": True})
+    return nadjeni
+
+
 # ---------------------------------------------------------------- traženje ID-eva
 
 def nadji(upit):
@@ -256,14 +289,31 @@ def main():
         nadji(" ".join(sys.argv[2:]))
         return
 
-    igraci = json.loads((OSNOVA / "igraci.json").read_text(encoding="utf-8"))["sportisti"]
+    podesavanja = json.loads((OSNOVA / "igraci.json").read_text(encoding="utf-8"))
+    igraci = podesavanja["sportisti"]
     izvestaj = {"generisano": datetime.now(timezone.utc).isoformat(), "sportisti": []}
+
+    # NBA: automatski dodaj Srbe koji nisu na spisku
+    if podesavanja.get("automatski_nba", True):
+        poznati = {str(i["espn_id"]) for i in igraci}
+        poznati |= {str(x) for x in podesavanja.get("iskljuci", [])}
+        try:
+            novi = [n for n in nba_srbi() if n["espn_id"] not in poznati]
+            for n in novi:
+                print(f"NOVO   {n['ime']} (NBA, automatski dodat)")
+            igraci = igraci + novi
+            izvestaj["automatski_dodati"] = [n["ime"] for n in novi]
+        except Exception as e:
+            print(f"Automatsko otkrivanje NBA nije uspelo: {e!r}")
     for igrac in igraci:
         try:
             if igrac["sport"] == "tenis":
                 izvestaj["sportisti"].append(tenis(igrac))
             elif igrac["sport"] in ("fudbal", "kosarka"):
-                izvestaj["sportisti"].append(timski(igrac))
+                rez = timski(igrac)
+                if igrac.get("auto"):
+                    rez["auto"] = True
+                izvestaj["sportisti"].append(rez)
             else:
                 raise ValueError(f"nepoznat sport {igrac['sport']}")
             print(f"OK     {igrac['ime']}")
