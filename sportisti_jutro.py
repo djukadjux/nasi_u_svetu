@@ -263,6 +263,9 @@ def nba_srbi():
             print(f"  sastav tima {tid} nedostupan: {e!r}")
             continue
         igraci = sastav.get("athletes") or []
+        if tid == "7" and igraci:  # privremena dijagnostika
+            a0 = igraci[0] if "items" not in igraci[0] else igraci[0]["items"][0]
+            print("DIAG", json.dumps({k: a0.get(k) for k in ("displayName", "citizenship", "birthPlace", "flag")})[:400])
         if igraci and isinstance(igraci[0], dict) and "items" in igraci[0]:  # stariji format po pozicijama
             igraci = [x for grupa in igraci for x in grupa.get("items", [])]
         for a in igraci:
@@ -298,7 +301,9 @@ def main():
         poznati = {str(i["espn_id"]) for i in igraci}
         poznati |= {str(x) for x in podesavanja.get("iskljuci", [])}
         try:
-            novi = [n for n in nba_srbi() if n["espn_id"] not in poznati]
+            svi = nba_srbi()
+            izvestaj["nba_srbi_u_ligi"] = [n["ime"] for n in svi]
+            novi = [n for n in svi if n["espn_id"] not in poznati]
             for n in novi:
                 print(f"NOVO   {n['ime']} (NBA, automatski dodat)")
             igraci = igraci + novi
