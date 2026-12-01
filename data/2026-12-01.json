@@ -1,5 +1,5 @@
 {
- "generisano": "2026-12-01T12:57:34.446707+00:00",
+ "generisano": "2026-12-01T13:05:45.937987+00:00",
  "sportisti": [
   {
    "ime": "Dušan Vlahović",
@@ -394,5 +394,6 @@
     "prethodna": 64
    }
   }
- ]
+ ],
+ "automatski_dodati": []
 }
