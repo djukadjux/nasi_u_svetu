@@ -1,5 +1,5 @@
 {
- "generisano": "2026-12-01T13:07:42.909255+00:00",
+ "generisano": "2026-12-01T13:14:54.820515+00:00",
  "sportisti": [
   {
    "ime": "Dušan Vlahović",
@@ -399,20 +399,5 @@
   "Nikola Jokic",
   "Bogdan Bogdanovic"
  ],
- "diag": {
-  "roster": {
-   "displayName": "Nikola Jovic",
-   "citizenship": null,
-   "birthPlace": {},
-   "flag": null
-  },
-  "profil": {
-   "citizenship": null,
-   "displayBirthPlace": null,
-   "birthPlace": null,
-   "flag": null,
-   "citizenshipCountry": null
-  }
- },
  "automatski_dodati": []
 }
