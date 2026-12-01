@@ -1,0 +1,15 @@
+OK     Dušan Vlahović
+OK     Aleksandar Mitrović
+OK     Sergej Milinković-Savić
+OK     Strahinja Pavlović
+OK     Nikola Jokić
+OK     Bogdan Bogdanović
+OK     Nikola Jović
+OK     Novak Đoković
+OK     Hamad Međedović
+OK     Miomir Kecmanović
+Sačuvano u data/latest.json
+
+
+{ "ime": "Vasilije Micic", "sport": "kosarka", "espn_id": "3102532" }   (nba)
+ 

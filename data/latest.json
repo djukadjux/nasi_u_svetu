@@ -1,0 +1,398 @@
+{
+ "generisano": "2026-12-01T12:55:56.950102+00:00",
+ "sportisti": [
+  {
+   "ime": "Dušan Vlahović",
+   "sport": "fudbal",
+   "tim": "Besiktas",
+   "poslednja": {
+    "datum": "2026-11-30T18:00:00.000+00:00",
+    "takmicenje": "Turkish Super Lig",
+    "mec": "Besiktas 1:1 Galatasaray",
+    "ishod": "nerešeno",
+    "uloga": "starter",
+    "glavne": [
+     {
+      "l": "golovi",
+      "v": "1"
+     },
+     {
+      "l": "asist.",
+      "v": "0"
+     },
+     {
+      "l": "u okvir",
+      "v": "2"
+     },
+     {
+      "l": "šuteva",
+      "v": "4"
+     }
+    ],
+    "ostalo": [
+     {
+      "l": "faulova",
+      "v": "2"
+     },
+     {
+      "l": "faulirano",
+      "v": "3"
+     },
+     {
+      "l": "ofsajda",
+      "v": "5"
+     }
+    ]
+   },
+   "sledeca": {
+    "datum": "2026-12-06T13:00:00.000+00:00",
+    "takmicenje": "Turkish Super Lig",
+    "mec": "Besiktas - Samsunspor"
+   }
+  },
+  {
+   "ime": "Aleksandar Mitrović",
+   "sport": "fudbal",
+   "tim": "Al-Rayyan SC",
+   "poslednja": {
+    "datum": "2026-11-25T16:00:00.000+00:00",
+    "takmicenje": "AFC Champions League Two",
+    "mec": "Al-Faisaly SC 0:1 Al-Rayyan SC",
+    "ishod": "pobeda",
+    "uloga": "starter",
+    "glavne": [
+     {
+      "l": "golovi",
+      "v": "1"
+     },
+     {
+      "l": "asist.",
+      "v": "0"
+     },
+     {
+      "l": "u okvir",
+      "v": "1"
+     },
+     {
+      "l": "šuteva",
+      "v": "2"
+     }
+    ],
+    "ostalo": [
+     {
+      "l": "faulirano",
+      "v": "1"
+     }
+    ]
+   },
+   "sledeca": {
+    "datum": "2026-12-09T16:00:00.000+00:00",
+    "takmicenje": "AFC Champions League Two",
+    "mec": "Al-Rayyan SC - Al Taawoun"
+   }
+  },
+  {
+   "ime": "Sergej Milinković-Savić",
+   "sport": "fudbal",
+   "tim": "Al Hilal",
+   "poslednja": {
+    "datum": "2026-11-28T14:20:00.000+00:00",
+    "takmicenje": "Saudi Pro League",
+    "mec": "Al Ettifaq 1:3 Al Hilal",
+    "ishod": "pobeda",
+    "uloga": "starter",
+    "glavne": [
+     {
+      "l": "golovi",
+      "v": "1"
+     },
+     {
+      "l": "asist.",
+      "v": "0"
+     },
+     {
+      "l": "u okvir",
+      "v": "2"
+     },
+     {
+      "l": "šuteva",
+      "v": "5"
+     }
+    ],
+    "ostalo": [
+     {
+      "l": "faulova",
+      "v": "2"
+     },
+     {
+      "l": "faulirano",
+      "v": "3"
+     }
+    ]
+   },
+   "sledeca": {
+    "datum": "2026-12-03T17:30:00.000+00:00",
+    "takmicenje": "Saudi Pro League",
+    "mec": "Al Hilal - Al Diriyah"
+   }
+  },
+  {
+   "ime": "Strahinja Pavlović",
+   "sport": "fudbal",
+   "tim": "AC Milan",
+   "poslednja": {
+    "datum": "2026-11-22T17:00:00.000+00:00",
+    "takmicenje": "Serie A",
+    "mec": "AC Milan 5:1 Frosinone",
+    "ishod": "pobeda",
+    "uloga": "ušao sa klupe",
+    "glavne": [
+     {
+      "l": "golovi",
+      "v": "0"
+     },
+     {
+      "l": "asist.",
+      "v": "0"
+     },
+     {
+      "l": "u okvir",
+      "v": "0"
+     },
+     {
+      "l": "šuteva",
+      "v": "0"
+     }
+    ],
+    "ostalo": []
+   },
+   "sledeca": {
+    "datum": "2026-12-06T19:45:00.000+00:00",
+    "takmicenje": "Serie A",
+    "mec": "AC Milan - Parma"
+   }
+  },
+  {
+   "ime": "Nikola Jokić",
+   "sport": "kosarka",
+   "tim": "Denver Nuggets",
+   "poslednja": {
+    "datum": "2026-12-01T00:00:00.000+00:00",
+    "takmicenje": "NBA",
+    "mec": "Detroit Pistons 112:99 Denver Nuggets",
+    "ishod": "poraz",
+    "uloga": "",
+    "glavne": [
+     {
+      "l": "poena",
+      "v": "28"
+     },
+     {
+      "l": "skokova",
+      "v": "18"
+     },
+     {
+      "l": "asist.",
+      "v": "5"
+     },
+     {
+      "l": "minuta",
+      "v": "36"
+     }
+    ],
+    "ostalo": [
+     {
+      "l": "šut %",
+      "v": "61.1"
+     },
+     {
+      "l": "trojke %",
+      "v": "40.0"
+     },
+     {
+      "l": "slobodna %",
+      "v": "80.0"
+     },
+     {
+      "l": "blokada",
+      "v": "0"
+     },
+     {
+      "l": "ukradenih",
+      "v": "2"
+     },
+     {
+      "l": "faulova",
+      "v": "2"
+     },
+     {
+      "l": "izgubljenih",
+      "v": "5"
+     }
+    ]
+   },
+   "sledeca": {
+    "datum": "2026-12-03T00:00Z",
+    "takmicenje": "NBA",
+    "mec": "Philadelphia 76ers - Denver Nuggets"
+   }
+  },
+  {
+   "ime": "Bogdan Bogdanović",
+   "sport": "kosarka",
+   "tim": "Houston Rockets",
+   "poslednja": {
+    "datum": "2026-11-29T01:30:00.000+00:00",
+    "takmicenje": "NBA",
+    "mec": "Houston Rockets 131:93 Philadelphia 76ers",
+    "ishod": "pobeda",
+    "uloga": "",
+    "glavne": [
+     {
+      "l": "poena",
+      "v": "2"
+     },
+     {
+      "l": "skokova",
+      "v": "3"
+     },
+     {
+      "l": "asist.",
+      "v": "2"
+     },
+     {
+      "l": "minuta",
+      "v": "13"
+     }
+    ],
+    "ostalo": [
+     {
+      "l": "šut %",
+      "v": "33.3"
+     },
+     {
+      "l": "trojke %",
+      "v": "0.0"
+     },
+     {
+      "l": "slobodna %",
+      "v": "0.0"
+     },
+     {
+      "l": "blokada",
+      "v": "0"
+     },
+     {
+      "l": "ukradenih",
+      "v": "1"
+     },
+     {
+      "l": "faulova",
+      "v": "1"
+     },
+     {
+      "l": "izgubljenih",
+      "v": "0"
+     }
+    ]
+   },
+   "sledeca": {
+    "datum": "2026-12-02T01:30Z",
+    "takmicenje": "NBA",
+    "mec": "Houston Rockets - Toronto Raptors"
+   }
+  },
+  {
+   "ime": "Nikola Jović",
+   "sport": "kosarka",
+   "tim": "Miami Heat",
+   "poslednja": {
+    "datum": "2026-11-22T23:00:00.000+00:00",
+    "takmicenje": "NBA",
+    "mec": "Miami Heat 123:113 Oklahoma City Thunder",
+    "ishod": "pobeda",
+    "uloga": "",
+    "glavne": [
+     {
+      "l": "poena",
+      "v": "15"
+     },
+     {
+      "l": "skokova",
+      "v": "8"
+     },
+     {
+      "l": "asist.",
+      "v": "3"
+     },
+     {
+      "l": "minuta",
+      "v": "19"
+     }
+    ],
+    "ostalo": [
+     {
+      "l": "šut %",
+      "v": "50.0"
+     },
+     {
+      "l": "trojke %",
+      "v": "50.0"
+     },
+     {
+      "l": "slobodna %",
+      "v": "100.0"
+     },
+     {
+      "l": "blokada",
+      "v": "1"
+     },
+     {
+      "l": "ukradenih",
+      "v": "1"
+     },
+     {
+      "l": "faulova",
+      "v": "2"
+     },
+     {
+      "l": "izgubljenih",
+      "v": "3"
+     }
+    ]
+   },
+   "sledeca": {
+    "datum": "2026-12-02T00:30:00.000+00:00",
+    "takmicenje": "NBA",
+    "mec": "Miami Heat - Atlanta Hawks"
+   }
+  },
+  {
+   "ime": "Novak Đoković",
+   "sport": "tenis",
+   "rang": {
+    "pozicija": 12,
+    "bodovi": 2940.0,
+    "prethodna": 12
+   }
+  },
+  {
+   "ime": "Hamad Međedović",
+   "sport": "tenis",
+   "rang": {
+    "pozicija": 78,
+    "bodovi": 751.0,
+    "prethodna": 78
+   }
+  },
+  {
+   "ime": "Miomir Kecmanović",
+   "sport": "tenis",
+   "rang": {
+    "pozicija": 63,
+    "bodovi": 871.0,
+    "prethodna": 64
+   }
+  }
+ ]
+}
