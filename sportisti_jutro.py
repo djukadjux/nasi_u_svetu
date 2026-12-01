@@ -267,10 +267,9 @@ def nba_srbi():
             igraci = [x for grupa in igraci for x in grupa.get("items", [])]
         for a in igraci:
             srbin = je_srbin(a)
-                    DIAG["err"] = repr(e)
             rodjen = str((a.get("birthPlace") or {}).get("country") or "").strip().lower()
             if not srbin and rodjen not in ("usa", "united states", ""):
-                # rođen van SAD: proveri državljanstvo na profilu igrača (npr. Jović, rođen u Engleskoj)
+                # rođen van SAD: proveri državljanstvo na profilu igrača
                 try:
                     profil = get(f"{WEB}/sports/basketball/nba/athletes/{a.get('id')}").get("athlete", {})
                     srbin = je_srbin(profil)
