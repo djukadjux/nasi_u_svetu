@@ -1,0 +1,7 @@
+Otkriveno (fudbal): 123
+Otkriveno (NBA): 2
+Otkriveno (tenis): 4
+Otkriveno (Evroliga): 22
+Otkriveno (Evrokup): 11
+Ukupno 163 sportista, grešaka: 0
+Sačuvano u data/latest.json
