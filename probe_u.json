@@ -1,0 +1,87 @@
+{
+ "gc": 12,
+ "n_played": 128,
+ "live_box": {
+  "status": 200,
+  "len": 12780,
+  "head": "{\"Live\":false,\"Referees\":\"PEERANDI, RAIN, OBRKNEZEVIC, UROS, AKKUSOGLU, TOLGA\",\"Attendance\":\"1530\",\"ByQuarter\":[{\"Team\":\"NEPTUNAS KLAIPEDA\",\"Quarter1\":15,\"Quarter2\":21,\"Quarter3\":15,\"Quarter4\":22},{\"Team\":\"DOLOMITI ENERGIA TRENTO\",\"Quarter1\":21,\"Quarter2\":15,\"Quarter3\":23,\"Quarter4\":17}],\"EndOfQuart"
+ },
+ "v3": {
+  "status": 200,
+  "len": 44266,
+  "head": "{\"local\":{\"coach\":{\"code\":\"013878\",\"name\":\"PETRAUSKAS, GEDIMINAS\"},\"players\":[{\"player\":{\"person\":{\"code\":\"006154\",\"name\":\"BERUCKA, ARNAS\",\"alias\":\"ARNAS BERUCKA\",\"aliasRaw\":\"ARNAS BERUCKA\",\"passportName\":\"ARNAS\",\"passportSurname\":\"BERUCKA\",\"jerseyName\":\"BERUCHKA\",\"abbreviatedName\":\"\",\"country\":{\"co",
+  "player_keys": [
+   "player",
+   "stats"
+  ],
+  "stats": {
+   "timePlayed": 1058.0,
+   "valuation": 6.0,
+   "points": 8.0,
+   "fieldGoalsMade2": 1.0,
+   "fieldGoalsAttempted2": 3.0,
+   "fieldGoalsMade3": 1.0,
+   "fieldGoalsAttempted3": 2.0,
+   "freeThrowsMade": 3.0,
+   "freeThrowsAttempted": 4.0,
+   "fieldGoalsMadeTotal": 2.0,
+   "fieldGoalsAttemptedTotal": 5.0,
+   "accuracyMade": 8.0,
+   "accuracyAttempted": 16.0,
+   "totalRebounds": 3.0,
+   "defensiveRebounds": 2.0,
+   "offensiveRebounds": 1.0,
+   "assistances": 0.0,
+   "steals": 1.0,
+   "turnovers": 1.0,
+   "blocksFavour": 0.0,
+   "blocksAgainst": 0.0,
+   "foulsCommited": 3.0,
+   "foulsReceived": 2.0,
+   "plusMinus": 16.0,
+   "dorsal": 21,
+   "startFive": true,
+   "startFive2": false
+  },
+  "code": "006154"
+ },
+ "v3_E": {
+  "status": 200,
+  "len": 47891,
+  "head": "{\"local\":{\"coach\":{\"code\":\"KOW\",\"name\":\"PASCUAL, XAVI\"},\"players\":[{\"player\":{\"person\":{\"code\":\"011286\",\"name\":\"BACON, DWAYNE\",\"alias\":\"BACON, DWAYNE\",\"aliasRaw\":\"BACON, DWAYNE\",\"passportName\":\"DWAYNE LEE\",\"passportSurname\":\"BACON JR\",\"jerseyName\":\"BACON\",\"abbreviatedName\":\"Bacon, D.\",\"country\":{\"co",
+  "player_keys": [
+   "player",
+   "stats"
+  ],
+  "stats": {
+   "timePlayed": 1744.0,
+   "valuation": 31.0,
+   "points": 24.0,
+   "fieldGoalsMade2": 9.0,
+   "fieldGoalsAttempted2": 11.0,
+   "fieldGoalsMade3": 0.0,
+   "fieldGoalsAttempted3": 2.0,
+   "freeThrowsMade": 6.0,
+   "freeThrowsAttempted": 7.0,
+   "fieldGoalsMadeTotal": 9.0,
+   "fieldGoalsAttemptedTotal": 13.0,
+   "accuracyMade": 24.0,
+   "accuracyAttempted": 35.0,
+   "totalRebounds": 5.0,
+   "defensiveRebounds": 4.0,
+   "offensiveRebounds": 1.0,
+   "assistances": 4.0,
+   "steals": 0.0,
+   "turnovers": 1.0,
+   "blocksFavour": 0.0,
+   "blocksAgainst": 0.0,
+   "foulsCommited": 1.0,
+   "foulsReceived": 5.0,
+   "plusMinus": 20.0,
+   "dorsal": 3,
+   "startFive": true,
+   "startFive2": false
+  },
+  "code": "011286"
+ }
+}
