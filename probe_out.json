@@ -1,0 +1,419 @@
+{
+ "lige": {
+  "eng.1": {
+   "timova": 20,
+   "igraca": 609,
+   "bez_drzave": 9,
+   "srbi": [
+    "Djordje Petrovic (AFC Bournemouth) id=289824",
+    "Veljko Milosavljevic (AFC Bournemouth) id=377736",
+    "Sasa Lukic (Ipswich Town) id=222300",
+    "Miodrag Pivas (Newcastle United) id=346776",
+    "Nikola Milenkovic (Nottingham Forest) id=238990"
+   ],
+   "sek": 3
+  },
+  "eng.2": {
+   "timova": 24,
+   "igraca": 738,
+   "bez_drzave": 39,
+   "srbi": [
+    "Mihailo Ivanovic (Millwall) id=359214",
+    "Mirko Topic (Norwich City) id=306605",
+    "Marko Milovanovic (Portsmouth) id=97026"
+   ],
+   "sek": 2
+  },
+  "esp.1": {
+   "timova": 20,
+   "igraca": 654,
+   "bez_drzave": 57,
+   "srbi": [
+    "Marko Dmitrovic (Espanyol) id=179211",
+    "Nemanja Gudelj (Getafe) id=136673",
+    "Petar Ratkov (Levante) id=342136"
+   ],
+   "sek": 2
+  },
+  "esp.2": {
+   "timova": 22,
+   "igraca": 714,
+   "bez_drzave": 85,
+   "srbi": [
+    "Andrej Popovic (Almería) id=414761",
+    "Stefan Dzodic (Almería) id=389437",
+    "Bojan Kovacevic (Cádiz) id=342140"
+   ],
+   "sek": 2
+  },
+  "ita.1": {
+   "timova": 20,
+   "igraca": 664,
+   "bez_drzave": 45,
+   "srbi": [
+    "Strahinja Pavlovic (AC Milan) id=290375",
+    "Mile Svilar (AS Roma) id=238798",
+    "Lazar Samardzic (Atalanta) id=303296",
+    "Boris Radunovic (Cagliari) id=224187",
+    "Aleksa Terzic (Frosinone) id=260005",
+    "Aleksandar Stankovic (Internazionale) id=240109",
+    "Ivan Ilic (Lecce) id=260004",
+    "Nikola Stulic (Lecce) id=304512",
+    "Vanja Milinkovic-Savic (Napoli) id=219531",
+    "Nemanja Matic (Sassuolo) id=135743",
+    "Lazar Jovanovic (Udinese) id=252323",
+    "Filip Stankovic (Venezia) id=289560"
+   ],
+   "sek": 2
+  },
+  "ita.2": {
+   "timova": 20,
+   "igraca": 644,
+   "bez_drzave": 99,
+   "srbi": [
+    "Mihajlo Ilic (Cesena) id=336718",
+    "Vanja Vlahovic (Mantova) id=322245",
+    "Aljosa Vasic (Sudtirol) id=309562"
+   ],
+   "sek": 2
+  },
+  "ger.1": {
+   "timova": 18,
+   "igraca": 545,
+   "bez_drzave": 34,
+   "srbi": [
+    "Andrej Ilić (1. FC Union Berlin) id=341441",
+    "Andrija Maksimovic (RB Leipzig) id=372232",
+    "Luka Djuric (SC Paderborn 07) id=399219"
+   ],
+   "sek": 1
+  },
+  "ger.2": {
+   "timova": 18,
+   "igraca": 539,
+   "bez_drzave": 61,
+   "srbi": [
+    "Milos Lukovic (Kaiserslautern) id=370771",
+    "Aleksandar Vukotic (SV Darmstadt 98) id=276278",
+    "Jovan Mijatovic (TSV Eintracht Braunschweig) id=352320"
+   ],
+   "sek": 2
+  },
+  "fra.1": {
+   "timova": 18,
+   "igraca": 536,
+   "bez_drzave": 49,
+   "srbi": [],
+   "sek": 1
+  },
+  "fra.2": {
+   "timova": 18,
+   "igraca": 559,
+   "bez_drzave": 86,
+   "srbi": [
+    "Viktor Dzodic (Montpellier) id=408775",
+    "Damjan Pavlovic (Rodez Aveyron) id=304202"
+   ],
+   "sek": 2
+  },
+  "por.1": {
+   "timova": 18,
+   "igraca": 560,
+   "bez_drzave": 37,
+   "srbi": [
+    "Boris Popovic (Arouca) id=307191",
+    "Jovan Milosevic (Braga) id=364204",
+    "Stefan Lekovic (Estrela) id=342146",
+    "Vojin Serafimovic (FC Famalicao) id=347632",
+    "Mateja Stjepanovic (Moreirense) id=359248",
+    "Matija Mitrovic (Vitória de Guimaraes) id=370770"
+   ],
+   "sek": 2
+  },
+  "ned.1": {
+   "timova": 18,
+   "igraca": 549,
+   "bez_drzave": 33,
+   "srbi": [
+    "Dusan Tadic (NEC Nijmegen) id=122575",
+    "Filip Kostic (PSV Eindhoven) id=174496"
+   ],
+   "sek": 1
+  },
+  "bel.1": {
+   "timova": 18,
+   "igraca": 554,
+   "bez_drzave": 61,
+   "srbi": [
+    "Mihajlo Cvetkovic (Anderlecht) id=369978",
+    "Marko Ilic (KV Kortrijk) id=238233",
+    "Djordje Gordic (Lommel SK) id=338303",
+    "Nikola Mituljikic (Zulte-Waregem) id=314071"
+   ],
+   "sek": 2
+  },
+  "tur.1": {
+   "timova": 18,
+   "igraca": 598,
+   "bez_drzave": 105,
+   "srbi": [
+    "Dusan Vlahovic (Besiktas) id=235677",
+    "Ognjen Mimovic (Fenerbahce) id=380332",
+    "Aleksandar Jovanovic (Kocaelispor) id=206033",
+    "Marko Jevtovic (Konyaspor) id=222395",
+    "Strahinja Erakovic (Samsunspor) id=277119"
+   ],
+   "sek": 2
+  },
+  "ksa.1": {
+   "timova": 18,
+   "igraca": 609,
+   "bez_drzave": 44,
+   "srbi": [
+    "Matija Gluscevic (Al Ettifaq) id=382397",
+    "Sergej Milinkovic-Savic (Al Hilal) id=211141",
+    "Predrag Rajkovic (Al Ittihad) id=192126",
+    "Jan-Carlo Simic (Al Ittihad) id=355861",
+    "Lazar Stojanovic (Al Shabab) id=376497"
+   ],
+   "sek": 2
+  },
+  "gre.1": {
+   "timova": 14,
+   "igraca": 467,
+   "bez_drzave": 35,
+   "srbi": [
+    "Mijat Gacinovic (AEK Athens) id=192943",
+    "Luka Jovic (AEK Athens) id=221332",
+    "Uros Racic (Aris) id=240111",
+    "Nemanja Radoja (Iraklis) id=207894",
+    "Uros Ignjatovic (Kalamata) id=323225",
+    "Ognjen Ozegovic (Levadiakos) id=222587",
+    "Ognjen Ugresic (PAOK) id=385731",
+    "Andrija Zivkovic (PAOK) id=193282",
+    "Nikola Stajic (Panetolikos) id=311624",
+    "Lazar Kojic (Panetolikos) id=269994",
+    "Kosta Aleksic (Panetolikos) id=289827"
+   ],
+   "sek": 1
+  },
+  "rus.1": {
+   "timova": 16,
+   "igraca": 498,
+   "bez_drzave": 65,
+   "srbi": [
+    "Miroslav Bogosavac (Akhmat Grozny) id=222299",
+    "Aleksa Durasovic (Akron Tolyatti) id=338302",
+    "Slobodan Tedic (Akron Tolyatti) id=289822",
+    "Milutin Vidosavljevic (Akron Tolyatti) id=289826",
+    "Milan Gajic (CSKA Moscow) id=105471",
+    "Matija Popovic (CSKA Moscow) id=379720",
+    "Milan Majstorovic (Dinamo Moscow) id=359543",
+    "Stefan Kova&#269; (FC Baltika Kaliningrad) id=289820",
+    "Mihajlo Banjac (Krylia Sovetov) id=305084",
+    "Bogdan Jocic (Rubin Kazan) id=301681",
+    "Srjdan Babic (Spartak Moscow) id=219535"
+   ],
+   "sek": 1
+  },
+  "aut.1": {
+   "timova": 12,
+   "igraca": 371,
+   "bez_drzave": 44,
+   "srbi": [
+    "Filip Matijasevic (RB Salzburg) id=422748",
+    "Nenad Cvetkovic (Rapid Vienna) id=321883",
+    "Srdjan Hrstic (SC Rheindorf Altach) id=360958",
+    "David Djuric (Wolfsberger) id=402505",
+    "Boris Matic (Wolfsberger) id=386374",
+    "Veljko Vukojevic (Wolfsberger) id=377737"
+   ],
+   "sek": 2
+  },
+  "sui.1": {
+   "timova": 12,
+   "igraca": 361,
+   "bez_drzave": 4,
+   "srbi": [
+    "Andrej Bacanin (FC Basel) id=408313",
+    "Vaso Vasic (FC Luzern) id=166255",
+    "Milan Rodic (FC Zürich) id=179213",
+    "Mihailo Stevanovic (St. Gallen) id=304685"
+   ],
+   "sek": 1
+  },
+  "sco.1": {
+   "timova": 12,
+   "igraca": 359,
+   "bez_drzave": 12,
+   "srbi": [
+    "Marko Ivezic (Hibernian) id=338304",
+    "Kosta Nedeljkovic (Rangers) id=365367",
+    "Vanja Dragojevic (Rangers) id=405692"
+   ],
+   "sek": 1
+  },
+  "den.1": {
+   "timova": 12,
+   "igraca": 367,
+   "bez_drzave": 48,
+   "srbi": [],
+   "sek": 1
+  },
+  "usa.1": {
+   "timova": 32,
+   "igraca": 916,
+   "bez_drzave": 30,
+   "srbi": [
+    "Mateja Djordjevic (Austin FC) id=322966",
+    "Novak Micovic (LA Galaxy) id=322058",
+    "Jovan Lukic (Philadelphia Union) id=322063",
+    "Dejan Joveljic (Seattle Sounders FC) id=240110",
+    "Ranko Veselinovic (Vancouver Whitecaps) id=302798"
+   ],
+   "sek": 3
+  },
+  "chn.1": {
+   "timova": 16,
+   "igraca": 502,
+   "bez_drzave": 253,
+   "srbi": [
+    "Uros Spajic (Beijing Guoan) id=178003",
+    "Nemanja Andjelkovic (Qingdao Hainiu) id=342822",
+    "Lazar Tufegdžić (Qingdao Hainiu) id=312987"
+   ],
+   "sek": 2
+  },
+  "jpn.1": {
+   "timova": 20,
+   "igraca": 754,
+   "bez_drzave": 68,
+   "srbi": [
+    "Luka Radotic (V-Varen Nagasaki) id=322073"
+   ],
+   "sek": 2
+  },
+  "srb.1": {
+   "err": "HTTPError('404 Client Error: Not Found for url: https://site.api.espn.com/apis/site/v2/sports/soccer/srb.1/teams')"
+  },
+  "cyp.1": {
+   "timova": 14,
+   "igraca": 429,
+   "bez_drzave": 3,
+   "srbi": [
+    "Zlatan Alomerovic (AEK Larnaca) id=174515",
+    "Dorde Ivanovic (AEK Larnaca) id=268618",
+    "Dušan Stevanovic (AEL) id=322960",
+    "Nemanjic Glavcic (AEL) id=222795",
+    "Ivan Milosavljevic (AEL) id=292416",
+    "Nemanja Tosic (Anorthosis) id=322056",
+    "Stefan Vukic (Anorthosis) id=366136",
+    "Stefan Drazic (Apoel Nicosia) id=260388",
+    "Lazar Markovic (Apollon Limassol) id=165218",
+    "Veljko Nikolić (Aris Limassol) id=260003",
+    "Nikola Trujic (Krasava) id=170673",
+    "Ivan Kostic (Omonia Aradippou) id=237585",
+    "Ognjen Mimovic (Pafos) id=380332"
+   ],
+   "sek": 2
+  },
+  "uae.1": {
+   "err": "HTTPError('404 Client Error: Not Found for url: https://site.api.espn.com/apis/site/v2/sports/soccer/uae.1/teams')"
+  },
+  "qat.1": {
+   "err": "HTTPError('404 Client Error: Not Found for url: https://site.api.espn.com/apis/site/v2/sports/soccer/qat.1/teams')"
+  },
+  "ukr.1": {
+   "err": "HTTPError('404 Client Error: Not Found for url: https://site.api.espn.com/apis/site/v2/sports/soccer/ukr.1/teams')"
+  },
+  "pol.1": {
+   "err": "HTTPError('404 Client Error: Not Found for url: https://site.api.espn.com/apis/site/v2/sports/soccer/pol.1/teams')"
+  },
+  "cze.1": {
+   "timova": 0,
+   "igraca": 0,
+   "bez_drzave": 0,
+   "srbi": [],
+   "sek": 0
+  },
+  "rou.1": {
+   "timova": 16,
+   "igraca": 518,
+   "bez_drzave": 9,
+   "srbi": [
+    "Stefan Visic (Metaloglobus) id=403660",
+    "Luka Gojkovic (Rapid Bucuresti) id=386320",
+    "Borisav Burmaz (Rapid Bucuresti) id=298106",
+    "Nikola Stevanovic (Universitatea Craiova) id=275362"
+   ],
+   "sek": 3
+  },
+  "isr.1": {
+   "timova": 14,
+   "igraca": 0,
+   "bez_drzave": 0,
+   "srbi": [],
+   "sek": 2
+  },
+  "bul.1": {
+   "err": "HTTPError('404 Client Error: Not Found for url: https://site.api.espn.com/apis/site/v2/sports/soccer/bul.1/teams')"
+  },
+  "cro.1": {
+   "err": "HTTPError('404 Client Error: Not Found for url: https://site.api.espn.com/apis/site/v2/sports/soccer/cro.1/teams')"
+  },
+  "hun.1": {
+   "err": "HTTPError('404 Client Error: Not Found for url: https://site.api.espn.com/apis/site/v2/sports/soccer/hun.1/teams')"
+  },
+  "slo.1": {
+   "err": "HTTPError('404 Client Error: Not Found for url: https://site.api.espn.com/apis/site/v2/sports/soccer/slo.1/teams')"
+  },
+  "svk.1": {
+   "err": "HTTPError('404 Client Error: Not Found for url: https://site.api.espn.com/apis/site/v2/sports/soccer/svk.1/teams')"
+  },
+  "swe.1": {
+   "timova": 16,
+   "igraca": 487,
+   "bez_drzave": 65,
+   "srbi": [
+    "Jovan Milosavljevic (Malmö FF) id=386844"
+   ],
+   "sek": 2
+  },
+  "nor.1": {
+   "timova": 16,
+   "igraca": 509,
+   "bez_drzave": 80,
+   "srbi": [
+    "Filip Manojlovic (IK Start) id=219533",
+    "Nikola Jojic (IK Start) id=343185"
+   ],
+   "sek": 2
+  }
+ },
+ "primer_rostera": {
+  "displayName": "Fraser Forster",
+  "citizenship": "England",
+  "birthPlace": {
+   "country": "England"
+  },
+  "flag": {
+   "href": "https://a.espncdn.com/i/teamlogos/countries/500/eng.png",
+   "alt": "England",
+   "rel": [
+    "country-flag"
+   ]
+  },
+  "citizenshipCountry": {
+   "alternateId": "31",
+   "abbreviation": "ENG"
+  }
+ },
+ "tenis": {
+  "atp": {
+   "err": "AttributeError(\"'str' object has no attribute 'get'\")"
+  },
+  "wta": {
+   "err": "AttributeError(\"'str' object has no attribute 'get'\")"
+  }
+ }
+}
