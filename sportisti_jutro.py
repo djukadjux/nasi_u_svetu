@@ -15,12 +15,14 @@ import urllib.parse
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
+from concurrent.futures import ThreadPoolExecutor
+
 import requests
 
 OSNOVA = Path(__file__).parent
 WEB = "https://site.web.api.espn.com/apis/common/v3"
 SITE = "https://site.api.espn.com/apis/site/v2/sports"
-PUTANJA = {"fudbal": "soccer/all", "kosarka": "basketball/nba", "tenis": "tennis/atp"}
+PUTANJA = {"fudbal": "soccer/all", "kosarka": "basketball/nba"}
 SES = requests.Session()
 SES.headers["User-Agent"] = "Mozilla/5.0 (nasi-u-svetu)"
 
@@ -92,7 +94,10 @@ def timski(igrac):
     out["tim"] = tim.get("displayName")
     tid = tim.get("id")
 
-    pregled = get(f"{WEB}/sports/{put}/athletes/{pid}/overview")
+    try:
+        pregled = get(f"{WEB}/sports/{put}/athletes/{pid}/overview")
+    except requests.HTTPError:
+        pregled = {}  # ESPN nema pregled (npr. igrač bez nastupa u sezoni)
 
     # Poslednji nastup iz "Recent Games"
     gl = pregled.get("gameLog") or {}
@@ -139,7 +144,11 @@ def timski(igrac):
                else f"{SITE}/basketball/nba/teams/{tid}/schedule")
         sada = datetime.now(timezone.utc)
         buduce = []
-        for e in get(url).get("events", []):
+        try:
+            raspored_tima = get(url).get("events", [])
+        except requests.HTTPError:
+            raspored_tima = []  # ESPN nema raspored za taj tim
+        for e in raspored_tima:
             komp = (e.get("competitions") or [{}])[0]
             stanje = ((komp.get("status") or {}).get("type") or {}).get("state")
             d = sat(e.get("date"))
@@ -155,35 +164,33 @@ def timski(igrac):
     return out
 
 
-# ---------------------------------------------------------------- tenis
+# ---------------------------------------------------------------- tenis (ATP i WTA)
 
-_rang = None
-_rezultati = None
+_rang = {}
+_mecevi = {}
 
 
-def atp_rang():
-    global _rang
-    if _rang is None:
-        _rang = {}
-        for lista in get(f"{SITE}/tennis/atp/rankings").get("rankings", [])[:1]:
+def rang_lista(liga):
+    if liga not in _rang:
+        _rang[liga] = {}
+        for lista in get(f"{SITE}/tennis/{liga}/rankings").get("rankings", [])[:1]:
             for r in lista.get("ranks", []):
                 a = r.get("athlete") or {}
-                _rang[str(a.get("id"))] = {"pozicija": r.get("current"), "bodovi": r.get("points"),
-                                           "prethodna": r.get("previous")}
-    return _rang
+                _rang[liga][str(a.get("id"))] = {"pozicija": r.get("current"), "bodovi": r.get("points"),
+                                                 "prethodna": r.get("previous"), "_athlete": a}
+    return _rang[liga]
 
 
-def atp_mecevi():
-    """Mečevi sa ATP rasporeda od juče do prekosutra."""
-    global _rezultati
-    if _rezultati is not None:
-        return _rezultati
-    _rezultati = []
+def mecevi(liga):
+    """Mečevi singla sa rasporeda od prekjuče do prekosutra."""
+    if liga in _mecevi:
+        return _mecevi[liga]
+    _mecevi[liga] = []
     danas = date.today()
     for pomak in range(-2, 3):
         dan = (danas + timedelta(days=pomak)).strftime("%Y%m%d")
         try:
-            sb = get(f"{SITE}/tennis/atp/scoreboard?dates={dan}")
+            sb = get(f"{SITE}/tennis/{liga}/scoreboard?dates={dan}")
         except Exception:
             continue
         for turnir in sb.get("events", []):
@@ -192,19 +199,20 @@ def atp_mecevi():
                     continue
                 for m in grupa.get("competitions", []):
                     m["_turnir"] = turnir.get("name") or turnir.get("shortName")
-                    _rezultati.append(m)
-    return _rezultati
+                    _mecevi[liga].append(m)
+    return _mecevi[liga]
 
 
 def tenis(igrac):
     pid = str(igrac["espn_id"])
-    out = {"ime": igrac["ime"], "sport": "tenis"}
-    r = atp_rang().get(pid)
+    liga = igrac.get("liga", "atp")
+    out = {"ime": igrac["ime"], "sport": "tenis", "liga": liga.upper()}
+    r = rang_lista(liga).get(pid)
     if r:
-        out["rang"] = r
+        out["rang"] = {k: v for k, v in r.items() if not k.startswith("_")}
 
     zavrseni, buduci, vidjeni = [], [], set()
-    for m in atp_mecevi():
+    for m in mecevi(liga):
         igraci = m.get("competitors") or []
         ids = [str((c.get("athlete") or {}).get("id") or c.get("id")) for c in igraci]
         if pid not in ids or m.get("id") in vidjeni:
@@ -222,9 +230,8 @@ def tenis(igrac):
     if zavrseni:
         m = max(zavrseni, key=lambda x: sat(x.get("date")) or datetime.min.replace(tzinfo=timezone.utc))
         ja, on, ime_prot = opis(m)
-        setovi = []
-        for a, b in zip(ja.get("linescores") or [], on.get("linescores") or []):
-            setovi.append(f"{int(a.get('value', 0))}-{int(b.get('value', 0))}")
+        setovi = [f"{int(a.get('value', 0))}-{int(b.get('value', 0))}"
+                  for a, b in zip(ja.get("linescores") or [], on.get("linescores") or [])]
         out["poslednja"] = {
             "datum": m.get("date"), "takmicenje": m["_turnir"],
             "runda": (m.get("round") or {}).get("displayName"),
@@ -234,51 +241,108 @@ def tenis(igrac):
     if buduci:
         m = min(buduci, key=lambda x: sat(x.get("date")) or datetime.max.replace(tzinfo=timezone.utc))
         _, _, ime_prot = opis(m)
+        runda = (m.get("round") or {}).get("displayName")
         out["sledeca"] = {"datum": m.get("date"), "takmicenje": m["_turnir"],
-                          "mec": f"vs {ime_prot}" + (f" · {(m.get('round') or {}).get('displayName')}"
-                                                     if m.get("round") else "")}
+                          "mec": f"vs {ime_prot}" + (f" · {runda}" if runda else "")}
     return out
 
 
-# ---------------------------------------------------------------- automatsko otkrivanje (NBA)
+# ---------------------------------------------------------------- automatsko otkrivanje
 
 SRBIJA = {"serbia", "srb", "srbija"}
 
 
 def je_srbin(a):
-    drzavljanstvo = str(a.get("citizenship") or "").strip().lower()
-    rodjen = str((a.get("birthPlace") or {}).get("country") or "").strip().lower()
-    zastava = str((a.get("flag") or {}).get("alt") or "").strip().lower()
-    return bool({drzavljanstvo, rodjen, zastava} & SRBIJA)
+    mesto = a.get("birthPlace") or {}
+    vrednosti = [a.get("citizenship"), mesto.get("country"), str(mesto.get("summary") or "").split(",")[-1]]
+    for polje in ("flag", "citizenshipCountry", "country"):
+        v = a.get(polje)
+        if isinstance(v, dict):
+            vrednosti += [v.get("alt"), v.get("abbreviation"), v.get("name")]
+            if "/srb.png" in str(v.get("href", "")):
+                return True
+        elif v:
+            vrednosti.append(v)
+            if "/srb.png" in str(v):
+                return True
+    return any(str(x or "").strip().lower() in SRBIJA for x in vrednosti)
+
+
+def sastav(putanja, tid):
+    igraci = get(f"{SITE}/{putanja}/teams/{tid}/roster").get("athletes") or []
+    if igraci and isinstance(igraci[0], dict) and "items" in igraci[0]:  # format po pozicijama
+        igraci = [x for grupa in igraci for x in grupa.get("items", [])]
+    return igraci
+
+
+def timovi(putanja):
+    return get(f"{SITE}/{putanja}/teams")["sports"][0]["leagues"][0]["teams"]
+
+
+def fudbal_srbi(lige):
+    nadjeni = []
+    for liga in lige:
+        try:
+            spisak = timovi(f"soccer/{liga}")
+        except Exception as e:
+            print(f"  liga {liga} nedostupna: {e!r}")
+            continue
+        for t in spisak:
+            try:
+                for a in sastav(f"soccer/{liga}", t["team"]["id"]):
+                    if je_srbin(a):
+                        nadjeni.append({"ime": a.get("displayName"), "sport": "fudbal", "espn_id": str(a.get("id"))})
+            except Exception:
+                continue
+    return nadjeni
 
 
 def nba_srbi():
-    """Prolazi kroz sastave svih NBA timova i vraća igrače iz Srbije."""
     nadjeni = []
-    timovi = get(f"{SITE}/basketball/nba/teams")["sports"][0]["leagues"][0]["teams"]
-    for t in timovi:
-        tid = t["team"]["id"]
+    for t in timovi("basketball/nba"):
         try:
-            sastav = get(f"{SITE}/basketball/nba/teams/{tid}/roster")
-        except Exception as e:
-            print(f"  sastav tima {tid} nedostupan: {e!r}")
+            igraci = sastav("basketball/nba", t["team"]["id"])
+        except Exception:
             continue
-        igraci = sastav.get("athletes") or []
-        if igraci and isinstance(igraci[0], dict) and "items" in igraci[0]:  # stariji format po pozicijama
-            igraci = [x for grupa in igraci for x in grupa.get("items", [])]
         for a in igraci:
             srbin = je_srbin(a)
             rodjen = str((a.get("birthPlace") or {}).get("country") or "").strip().lower()
             if not srbin and rodjen not in ("usa", "united states", ""):
-                # rođen van SAD: proveri državljanstvo na profilu igrača
-                try:
-                    profil = get(f"{WEB}/sports/basketball/nba/athletes/{a.get('id')}").get("athlete", {})
-                    srbin = je_srbin(profil)
+                try:  # rođen van SAD: proveri državljanstvo na profilu igrača
+                    srbin = je_srbin(get(f"{WEB}/sports/basketball/nba/athletes/{a.get('id')}").get("athlete", {}))
                 except Exception:
                     pass
             if srbin:
-                nadjeni.append({"ime": a.get("displayName") or a.get("fullName"), "sport": "kosarka",
-                                "espn_id": str(a.get("id")), "auto": True})
+                nadjeni.append({"ime": a.get("displayName"), "sport": "kosarka", "espn_id": str(a.get("id"))})
+    return nadjeni
+
+
+def tenis_srbi(lige):
+    """Rang liste nemaju državu, pa proveravamo profil svakog igrača sa liste."""
+    nadjeni = []
+    for liga in lige:
+        try:
+            lista = rang_lista(liga)
+        except Exception as e:
+            print(f"  rang lista {liga} nedostupna: {e!r}")
+            continue
+
+        def provera(stavka):
+            pid, r = stavka
+            if je_srbin(r["_athlete"]):
+                return pid, r["_athlete"]
+            try:
+                profil = get(f"https://sports.core.api.espn.com/v2/sports/tennis/leagues/{liga}/athletes/{pid}")
+                return (pid, profil) if je_srbin(profil) else None
+            except Exception:
+                return None
+
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            for rez in ex.map(provera, lista.items()):
+                if rez:
+                    pid, a = rez
+                    nadjeni.append({"ime": a.get("displayName") or lista[pid]["_athlete"].get("displayName"),
+                                    "sport": "tenis", "liga": liga, "espn_id": pid})
     return nadjeni
 
 
@@ -294,48 +358,57 @@ def nadji(upit):
 
 # ---------------------------------------------------------------- glavni tok
 
+def obradi(igrac):
+    try:
+        if igrac["sport"] == "tenis":
+            rez = tenis(igrac)
+        elif igrac["sport"] in ("fudbal", "kosarka"):
+            rez = timski(igrac)
+        else:
+            raise ValueError(f"nepoznat sport {igrac['sport']}")
+        if igrac.get("auto"):
+            rez["auto"] = True
+        return rez
+    except Exception as e:
+        print(f"GREŠKA {igrac['ime']}: {e!r}")
+        return {"ime": igrac["ime"], "sport": igrac.get("sport"), "greska": str(e)}
+
+
 def main():
     if len(sys.argv) >= 3 and sys.argv[1] == "--nadji":
         nadji(" ".join(sys.argv[2:]))
         return
 
     podesavanja = json.loads((OSNOVA / "igraci.json").read_text(encoding="utf-8"))
-    igraci = podesavanja["sportisti"]
+    auto = podesavanja.get("automatski", {})
+    igraci = list(podesavanja["sportisti"])
     izvestaj = {"generisano": datetime.now(timezone.utc).isoformat(), "sportisti": []}
 
-    # NBA: automatski dodaj Srbe koji nisu na spisku
-    if podesavanja.get("automatski_nba", True):
-        poznati = {str(i["espn_id"]) for i in igraci}
-        poznati |= {str(x) for x in podesavanja.get("iskljuci", [])}
+    poznati = {str(i["espn_id"]) for i in igraci} | {str(x) for x in podesavanja.get("iskljuci", [])}
+    otkriveni = []
+    for naziv, funkcija in (("fudbal", lambda: fudbal_srbi(auto.get("fudbal_lige", []))),
+                            ("NBA", nba_srbi if auto.get("nba", True) else list),
+                            ("tenis", lambda: tenis_srbi(auto.get("tenis", ["atp"])))):
         try:
-            svi = nba_srbi()
-            izvestaj["nba_srbi_u_ligi"] = [n["ime"] for n in svi]
-            novi = [n for n in svi if n["espn_id"] not in poznati]
-            for n in novi:
-                print(f"NOVO   {n['ime']} (NBA, automatski dodat)")
-            igraci = igraci + novi
-            izvestaj["automatski_dodati"] = [n["ime"] for n in novi]
+            nadjeni = funkcija()
+            print(f"Otkriveno ({naziv}): {len(nadjeni)}")
+            otkriveni += nadjeni
         except Exception as e:
-            print(f"Automatsko otkrivanje NBA nije uspelo: {e!r}")
-    for igrac in igraci:
-        try:
-            if igrac["sport"] == "tenis":
-                izvestaj["sportisti"].append(tenis(igrac))
-            elif igrac["sport"] in ("fudbal", "kosarka"):
-                rez = timski(igrac)
-                if igrac.get("auto"):
-                    rez["auto"] = True
-                izvestaj["sportisti"].append(rez)
-            else:
-                raise ValueError(f"nepoznat sport {igrac['sport']}")
-            print(f"OK     {igrac['ime']}")
-        except Exception as e:
-            print(f"GREŠKA {igrac['ime']}: {e!r}")
-            izvestaj["sportisti"].append({"ime": igrac["ime"], "sport": igrac.get("sport"), "greska": str(e)})
+            print(f"Automatsko otkrivanje ({naziv}) nije uspelo: {e!r}")
+    for n in otkriveni:
+        if n["espn_id"] not in poznati:
+            poznati.add(n["espn_id"])
+            n["auto"] = True
+            igraci.append(n)
+
+    with ThreadPoolExecutor(max_workers=6) as ex:  # paralelno, da ne traje predugo
+        izvestaj["sportisti"] = list(ex.map(obradi, igraci))
+    gresaka = sum(1 for s in izvestaj["sportisti"] if s.get("greska"))
+    print(f"Ukupno {len(igraci)} sportista, grešaka: {gresaka}")
 
     folder = OSNOVA / "data"
     folder.mkdir(exist_ok=True)
-    tekst = json.dumps(izvestaj, ensure_ascii=False, indent=1)
+    tekst = json.dumps(izvestaj, ensure_ascii=False, separators=(",", ":"))
     (folder / f"{date.today().isoformat()}.json").write_text(tekst, encoding="utf-8")
     (folder / "latest.json").write_text(tekst, encoding="utf-8")
     print("Sačuvano u data/latest.json")
