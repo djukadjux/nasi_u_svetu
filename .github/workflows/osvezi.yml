@@ -2,10 +2,10 @@ name: Osvezi podatke
 
 on:
   schedule:
-    # GitHub koristi UTC; pokrecemo u oba moguca sata (zimsko/letnje vreme),
-    # a korak "Proveri sat" pusti dalje kad je u Beogradu 07-08h ili 20-21h
-    # (GitHub ume da zakasni sa pokretanjem, pa ostavljamo sat rezerve).
-    - cron: "10 5,6,18,19 * * *"
+    # Proverava svaki sat. Podaci se povlace samo kad je proslo 07:00 ili 20:00
+    # (po Beogradu), a poslednje osvezavanje je starije od toga. Ako GitHub
+    # preskoci ili zakasni sa nekim pokretanjem, sledece ga sustigne.
+    - cron: "23 * * * *"
   push:
     branches: [main]
     paths: [igraci.json, sportisti_jutro.py]   # osvezi odmah kad se promeni spisak
@@ -14,21 +14,43 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: osvezi
+  cancel-in-progress: false
+
 jobs:
   osvezi:
     runs-on: ubuntu-latest
     steps:
-      - name: Proveri sat
+      - uses: actions/checkout@v4
+
+      - name: Da li je vreme za osvezavanje?
         id: sat
         run: |
-          H=$(TZ=Europe/Belgrade date +%H)
-          echo "Sat u Beogradu: $H"
-          if [ "${{ github.event_name }}" != "schedule" ] || [ "$H" = "07" ] || [ "$H" = "08" ] || [ "$H" = "20" ] || [ "$H" = "21" ]; then
-            echo "pokreni=da" >> "$GITHUB_OUTPUT"
-          fi
-
-      - uses: actions/checkout@v4
-        if: steps.sat.outputs.pokreni == 'da'
+          python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          from datetime import datetime, timedelta
+          from zoneinfo import ZoneInfo
+          bg = ZoneInfo("Europe/Belgrade")
+          sada = datetime.now(bg)
+          if os.environ.get("DOGADJAJ") != "schedule":
+              print("pokreni=da"); raise SystemExit
+          danas = sada.replace(minute=0, second=0, microsecond=0)
+          if sada.hour >= 20:
+              cilj = danas.replace(hour=20)
+          elif sada.hour >= 7:
+              cilj = danas.replace(hour=7)
+          else:
+              cilj = (danas - timedelta(days=1)).replace(hour=20)
+          try:
+              g = json.load(open("data/latest.json"))["generisano"]
+              poslednje = datetime.fromisoformat(g.replace("Z", "+00:00")).astimezone(bg)
+          except Exception:
+              poslednje = datetime.min.replace(tzinfo=bg)
+          print("pokreni=" + ("da" if poslednje < cilj else "ne"))
+          PY
+        env:
+          DOGADJAJ: ${{ github.event_name }}
 
       - uses: actions/setup-python@v5
         if: steps.sat.outputs.pokreni == 'da'
