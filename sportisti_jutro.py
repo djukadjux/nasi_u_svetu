@@ -144,7 +144,11 @@ def timski(igrac):
                else f"{SITE}/basketball/nba/teams/{tid}/schedule")
         sada = datetime.now(timezone.utc)
         buduce = []
-        for e in get(url).get("events", []):
+        try:
+            raspored_tima = get(url).get("events", [])
+        except requests.HTTPError:
+            raspored_tima = []  # ESPN nema raspored za taj tim
+        for e in raspored_tima:
             komp = (e.get("competitions") or [{}])[0]
             stanje = ((komp.get("status") or {}).get("type") or {}).get("state")
             d = sat(e.get("date"))
@@ -249,7 +253,8 @@ SRBIJA = {"serbia", "srb", "srbija"}
 
 
 def je_srbin(a):
-    vrednosti = [a.get("citizenship"), (a.get("birthPlace") or {}).get("country")]
+    mesto = a.get("birthPlace") or {}
+    vrednosti = [a.get("citizenship"), mesto.get("country"), str(mesto.get("summary") or "").split(",")[-1]]
     for polje in ("flag", "citizenshipCountry", "country"):
         v = a.get(polje)
         if isinstance(v, dict):
@@ -327,7 +332,7 @@ def tenis_srbi(lige):
             if je_srbin(r["_athlete"]):
                 return pid, r["_athlete"]
             try:
-                profil = get(f"{WEB}/sports/tennis/{liga}/athletes/{pid}").get("athlete", {})
+                profil = get(f"https://sports.core.api.espn.com/v2/sports/tennis/leagues/{liga}/athletes/{pid}")
                 return (pid, profil) if je_srbin(profil) else None
             except Exception:
                 return None
