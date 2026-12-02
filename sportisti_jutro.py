@@ -113,24 +113,28 @@ def timski(igrac):
         vrednosti = dict(zip(imena, po_mecu[e["id"]]))
         # Ako je igrao za drugi klub nego što profil kaže, uzmi klub sa same utakmice
         ev_tim = e.get("team") or {}
+        moj = out["tim"]
         if ev_tim.get("id") and str(ev_tim["id"]) != str(tid):
-            tid = str(ev_tim["id"])
             try:
-                out["tim"] = get(f"{SITE}/{put}/teams/{tid}")["team"]["displayName"]
+                ev_ime = get(f"{SITE}/{put}/teams/{ev_tim['id']}")["team"]["displayName"]
             except Exception:
-                out["tim"] = ev_tim.get("displayName") or ev_tim.get("abbreviation") or out["tim"]
+                ev_ime = ev_tim.get("displayName") or ev_tim.get("abbreviation") or ""
+            if ev_ime.startswith("Serbia"):
+                moj = ev_ime  # utakmica za reprezentaciju: klub ostaje isti
+            else:
+                out["tim"], tid, moj = ev_ime, str(ev_tim["id"]), ev_ime
+        moj = moj or ev_tim.get("abbreviation", "")
         protivnik = (e.get("opponent") or {}).get("displayName", "?")
-        moj = out["tim"] or (e.get("team") or {}).get("abbreviation", "")
         if e.get("atVs") == "@":
             mec = f"{protivnik} {e.get('homeTeamScore')}:{e.get('awayTeamScore')} {moj}"
         else:
             mec = f"{moj} {e.get('homeTeamScore')}:{e.get('awayTeamScore')} {protivnik}"
         kljucevi = GLAVNE[sport]
         if "saves" in vrednosti:  # golman
-            kljucevi = [k for k in ("saves", "goalsConceded", "shotsFaced", "cleanSheet") if k in vrednosti] or kljucevi
+            kljucevi = [k for k in ("saves", "goalsConceded", "shotsFaced") if k in vrednosti] or kljucevi
         glavne = [{"l": NAZIVI.get(k, k), "v": vrednosti[k]} for k in kljucevi if k in vrednosti]
         ostalo = [{"l": NAZIVI.get(k, k), "v": v} for k, v in vrednosti.items()
-                  if k not in kljucevi and k != "appearances"]
+                  if k not in kljucevi and k not in ("appearances", "cleanSheet")]
         if sport == "fudbal":
             ostalo = [o for o in ostalo if o["v"] not in ("0", "", None)]
         out["poslednja"] = {
@@ -475,6 +479,82 @@ def nadji(upit):
               f'"espn_id": "{i.get("id")}" }}   ({i.get("league")})')
 
 
+# ---------------------------------------------------------------- provera podataka pre objave
+
+def broj(v):
+    try:
+        return float(str(v).replace("%", "").split("/")[0])
+    except (TypeError, ValueError):
+        return None
+
+
+def proveri(izvestaj, prethodni):
+    """Uklanja sumnjive podatke da ne odu na sajt i vraća spisak upozorenja.
+    Pravilo: bolje prazno polje nego netačan podatak."""
+    upozorenja = []
+    sada = datetime.now(timezone.utc)
+    stari = {(s.get("ime"), s.get("sport")): s for s in (prethodni or {}).get("sportisti", [])}
+    vidjeni = {}
+    cist = []
+
+    for s in izvestaj["sportisti"]:
+        ime = s.get("ime")
+        kljuc = (ime, s.get("sport"))
+        # 1. duplikati (isti igrač iz dva izvora)
+        if kljuc in vidjeni:
+            upozorenja.append(f"{ime}: duplikat, preskočen")
+            continue
+        vidjeni[kljuc] = True
+
+        p = s.get("poslednja")
+        if p:
+            d = sat(p.get("datum"))
+            # 2. poslednja utakmica ne sme biti u budućnosti ni starija od godinu dana
+            if not d or d > sada + timedelta(hours=3) or d < sada - timedelta(days=365):
+                upozorenja.append(f"{ime}: nemoguć datum poslednje utakmice ({p.get('datum')}), uklonjena")
+                s.pop("poslednja")
+                p = None
+        if p and s.get("tim") and s.get("sport") != "tenis":
+            # 3. utakmica mora biti utakmica igračevog kluba (greška Petrović / Radnički Niš)
+            if s["tim"] not in p.get("mec", "") and "Serbia" not in p.get("mec", ""):
+                upozorenja.append(f"{ime}: klub '{s['tim']}' ne učestvuje u '{p.get('mec')}', utakmica uklonjena")
+                s.pop("poslednja")
+                p = None
+        if p:
+            # 4. statistika mora imati smisla (bez negativnih vrednosti osim +/- i PIR, minuti u granicama)
+            for x in p.get("glavne", []) + p.get("ostalo", []):
+                v = broj(x.get("v"))
+                if v is None:
+                    continue
+                if v < 0 and x.get("l") not in ("+/-", "PIR"):
+                    upozorenja.append(f"{ime}: negativna vrednost {x}")
+                    x["v"] = "–"
+                if x.get("l") == "minuta" and v > 70:
+                    upozorenja.append(f"{ime}: nemoguće minuta ({v})")
+                    x["v"] = "–"
+                if x.get("l") == "poena" and v > 90:
+                    upozorenja.append(f"{ime}: nemoguće poena ({v})")
+                    x["v"] = "–"
+        n = s.get("sledeca")
+        if n:
+            d = sat(n.get("datum"))
+            # 5. sledeća utakmica mora biti u budućnosti i u razumnom roku
+            if not d or d < sada - timedelta(hours=3) or d > sada + timedelta(days=120):
+                upozorenja.append(f"{ime}: nemoguć datum sledeće utakmice ({n.get('datum')}), uklonjena")
+                s.pop("sledeca")
+            elif s.get("tim") and s.get("sport") != "tenis" and s["tim"] not in n.get("mec", ""):
+                upozorenja.append(f"{ime}: klub '{s['tim']}' ne igra '{n.get('mec')}', sledeća uklonjena")
+                s.pop("sledeca")
+        # 6. promena kluba u odnosu na prethodno osvežavanje: samo zabeleži (transferi su normalni)
+        st = stari.get(kljuc)
+        if st and st.get("tim") and s.get("tim") and st["tim"] != s["tim"]:
+            upozorenja.append(f"{ime}: promena kluba {st['tim']} -> {s['tim']}")
+        cist.append(s)
+
+    izvestaj["sportisti"] = cist
+    return upozorenja
+
+
 # ---------------------------------------------------------------- glavni tok
 
 def obradi(igrac):
@@ -529,11 +609,30 @@ def main():
             izvestaj["sportisti"] += evroliga(auto["evroliga"], {str(x) for x in podesavanja.get("iskljuci", [])})
         except Exception as e:
             print(f"Evroliga nije uspela: {e!r}")
-    gresaka = sum(1 for s in izvestaj["sportisti"] if s.get("greska"))
-    print(f"Ukupno {len(izvestaj['sportisti'])} sportista, grešaka: {gresaka}")
-
     folder = OSNOVA / "data"
     folder.mkdir(exist_ok=True)
+    try:
+        prethodni = json.loads((folder / "latest.json").read_text(encoding="utf-8"))
+    except Exception:
+        prethodni = None
+
+    upozorenja = proveri(izvestaj, prethodni)
+    for u in upozorenja:
+        print(f"PROVERA {u}")
+    (folder / "provera.txt").write_text(
+        f"Provera {datetime.now(timezone.utc).isoformat()}\n" + "\n".join(upozorenja or ["Sve u redu."]) + "\n",
+        encoding="utf-8")
+
+    gresaka = sum(1 for s in izvestaj["sportisti"] if s.get("greska"))
+    print(f"Ukupno {len(izvestaj['sportisti'])} sportista, grešaka: {gresaka}, upozorenja: {len(upozorenja)}")
+
+    # Zaštita: ako je izvor pokvaren (mnogo grešaka ili naglo manje sportista), ne diraj sajt
+    if prethodni:
+        pre = len(prethodni.get("sportisti", []))
+        if gresaka > 0.25 * max(len(izvestaj["sportisti"]), 1) or len(izvestaj["sportisti"]) < 0.7 * pre:
+            print(f"ZAUSTAVLJENO: {gresaka} grešaka, {len(izvestaj['sportisti'])} sportista (pre: {pre}). "
+                  f"Sajt zadržava prethodne podatke.")
+            sys.exit(1)
     tekst = json.dumps(izvestaj, ensure_ascii=False, separators=(",", ":"))
     (folder / f"{date.today().isoformat()}.json").write_text(tekst, encoding="utf-8")
     (folder / "latest.json").write_text(tekst, encoding="utf-8")
