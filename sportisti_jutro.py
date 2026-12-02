@@ -346,6 +346,115 @@ def tenis_srbi(lige):
     return nadjeni
 
 
+# ---------------------------------------------------------------- Evroliga i Evrokup (zvanični API, bez ključa)
+
+EL = "https://api-live.euroleague.net"
+TAKMICENJA = {"E": "Evroliga", "U": "Evrokup"}
+
+
+def el_sezona(kod):
+    d = date.today()
+    return f"{kod}{d.year if d.month >= 7 else d.year - 1}"
+
+
+def el_ime(sirovo):
+    """'MICIC, VASILIJE' -> 'Vasilije Micic'"""
+    if "," in sirovo:
+        prezime, ime = [x.strip() for x in sirovo.split(",", 1)]
+        sirovo = f"{ime} {prezime}"
+    return " ".join(w.capitalize() for w in sirovo.split())
+
+
+def el_minuti(m):
+    try:
+        mm, ss = str(m).split(":")
+        return str(round(int(mm) + int(ss) / 60))
+    except Exception:
+        return None
+
+
+def evroliga(kodovi, iskljuci):
+    rezultati = []
+    for kod in kodovi:
+        sezona = el_sezona(kod)
+        naziv = TAKMICENJA.get(kod, kod)
+        try:
+            klubovi = get(f"{EL}/v2/competitions/{kod}/seasons/{sezona}/clubs").get("data", [])
+            utakmice = get(f"{EL}/v2/competitions/{kod}/seasons/{sezona}/games").get("data", [])
+        except Exception as e:
+            print(f"  {naziv} nedostupna: {e!r}")
+            continue
+
+        # Srbi po klubovima
+        igraci = []
+        for k in klubovi:
+            try:
+                ljudi = get(f"{EL}/v2/competitions/{kod}/seasons/{sezona}/clubs/{k['code']}/people")
+            except Exception:
+                continue
+            for x in (ljudi.get("data", ljudi) if isinstance(ljudi, dict) else ljudi):
+                osoba = x.get("person") or {}
+                drzave = {(osoba.get("country") or {}).get("code"), (osoba.get("birthCountry") or {}).get("code")}
+                if x.get("type") == "J" and x.get("active", True) and "SRB" in drzave \
+                        and f"el:{osoba.get('code')}" not in iskljuci:
+                    igraci.append((osoba, k))
+        print(f"Otkriveno ({naziv}): {len(igraci)}")
+
+        boxovi = {}
+
+        def box(gc):
+            if gc not in boxovi:
+                try:
+                    boxovi[gc] = get(f"https://live.euroleague.net/api/Boxscore?gamecode={gc}&seasoncode={sezona}")
+                except Exception:
+                    boxovi[gc] = None
+            return boxovi[gc]
+
+        for osoba, klub in igraci:
+            kc = klub["code"]
+            out = {"ime": el_ime(osoba.get("name", "")), "sport": "kosarka", "tim": klub.get("name"),
+                   "liga": naziv, "auto": True}
+            moje = [g for g in utakmice if kc in ((g.get("local") or {}).get("club", {}).get("code"),
+                                                   (g.get("road") or {}).get("club", {}).get("code"))]
+            odigrane = sorted([g for g in moje if g.get("played")], key=lambda g: g.get("utcDate", ""), reverse=True)
+            for g in odigrane[:4]:  # poslednja utakmica u kojoj je igrao
+                b = box(g["gameCode"])
+                red = None
+                for tim in (b or {}).get("Stats", []):
+                    for pl in tim.get("PlayersStats", []):
+                        if pl.get("Player_ID", "").strip().lstrip("P") == osoba.get("code"):
+                            red = pl
+                if not red or not el_minuti(red.get("Minutes")):
+                    continue
+                dom, gost = g["local"], g["road"]
+                pobeda = (dom["score"] > gost["score"]) == (dom["club"]["code"] == kc)
+                out["poslednja"] = {
+                    "datum": g.get("utcDate"), "takmicenje": naziv,
+                    "mec": f"{dom['club']['name']} {dom['score']}:{gost['score']} {gost['club']['name']}",
+                    "ishod": "pobeda" if pobeda else "poraz",
+                    "uloga": "starter" if red.get("IsStarter") else "",
+                    "glavne": [{"l": "poena", "v": str(red.get("Points"))},
+                               {"l": "skokova", "v": str(red.get("TotalRebounds"))},
+                               {"l": "asist.", "v": str(red.get("Assistances"))},
+                               {"l": "PIR", "v": str(red.get("Valuation"))}],
+                    "ostalo": [{"l": "minuta", "v": el_minuti(red.get("Minutes"))},
+                               {"l": "dvojke", "v": f"{red.get('FieldGoalsMade2')}/{red.get('FieldGoalsAttempted2')}"},
+                               {"l": "trojke", "v": f"{red.get('FieldGoalsMade3')}/{red.get('FieldGoalsAttempted3')}"},
+                               {"l": "slobodna", "v": f"{red.get('FreeThrowsMade')}/{red.get('FreeThrowsAttempted')}"},
+                               {"l": "ukradenih", "v": str(red.get("Steals"))},
+                               {"l": "izgubljenih", "v": str(red.get("Turnovers"))},
+                               {"l": "blokada", "v": str(red.get("BlocksFavour"))}],
+                }
+                break
+            buduce = sorted([g for g in moje if not g.get("played") and g.get("utcDate")], key=lambda g: g["utcDate"])
+            if buduce:
+                g = buduce[0]
+                out["sledeca"] = {"datum": g["utcDate"], "takmicenje": naziv,
+                                  "mec": f"{g['local']['club']['name']} - {g['road']['club']['name']}"}
+            rezultati.append(out)
+    return rezultati
+
+
 # ---------------------------------------------------------------- traženje ID-eva
 
 def nadji(upit):
@@ -403,8 +512,15 @@ def main():
 
     with ThreadPoolExecutor(max_workers=6) as ex:  # paralelno, da ne traje predugo
         izvestaj["sportisti"] = list(ex.map(obradi, igraci))
+
+    # Evroliga / Evrokup: svoj izvor, svoja obrada
+    if auto.get("evroliga"):
+        try:
+            izvestaj["sportisti"] += evroliga(auto["evroliga"], {str(x) for x in podesavanja.get("iskljuci", [])})
+        except Exception as e:
+            print(f"Evroliga nije uspela: {e!r}")
     gresaka = sum(1 for s in izvestaj["sportisti"] if s.get("greska"))
-    print(f"Ukupno {len(igraci)} sportista, grešaka: {gresaka}")
+    print(f"Ukupno {len(izvestaj['sportisti'])} sportista, grešaka: {gresaka}")
 
     folder = OSNOVA / "data"
     folder.mkdir(exist_ok=True)

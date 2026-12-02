@@ -1,5 +1,5 @@
 {
- "_uputstvo": "Sajt sam pronalazi srpske igrace u ligama ispod (fudbal), u NBA i na ATP/WTA rang listama. Ovde rucno dodaj samo one koje automatika ne nadje (npr. igraci u ligama koje nisu na spisku). Novog nadji komandom: python sportisti_jutro.py --nadji \"Ime Prezime\". Ako nekog automatski nadjenog ne zelis, upisi njegov espn_id u 'iskljuci'. Za dodavanje lige upisi ESPN oznaku lige u fudbal_lige (npr. \"mex.1\").",
+ "_uputstvo": "Sajt sam pronalazi srpske igrace u ligama ispod (fudbal), u NBA, Evroligi, Evrokupu i na ATP/WTA rang listama. Ovde rucno dodaj samo one koje automatika ne nadje (npr. igraci u ligama koje nisu na spisku). Novog nadji komandom: python sportisti_jutro.py --nadji \"Ime Prezime\". Ako nekog automatski nadjenog ne zelis, upisi njegov espn_id u 'iskljuci'. Za dodavanje lige upisi ESPN oznaku lige u fudbal_lige (npr. \"mex.1\"). Igrace iz Evrolige iskljucujes sa \"el:SIFRA\".",
  "automatski": {
   "fudbal_lige": [
    "eng.1",
@@ -36,6 +36,10 @@
   "tenis": [
    "atp",
    "wta"
+  ],
+  "evroliga": [
+   "E",
+   "U"
   ]
  },
  "iskljuci": [],
