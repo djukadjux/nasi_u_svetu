@@ -31,6 +31,7 @@ NAZIVI = {
     "totalGoals": "golovi", "goalAssists": "asist.", "totalShots": "šuteva",
     "shotsOnTarget": "u okvir", "foulsCommitted": "faulova", "foulsSuffered": "faulirano",
     "offsides": "ofsajda", "yellowCards": "žuti", "redCards": "crveni",
+    "saves": "odbrana", "goalsConceded": "primljeno", "shotsFaced": "šuteva ka golu", "cleanSheet": "čista mreža",
     # košarka
     "points": "poena", "totalRebounds": "skokova", "assists": "asist.", "minutes": "minuta",
     "fieldGoalPct": "šut %", "threePointPct": "trojke %", "freeThrowPct": "slobodna %",
@@ -89,10 +90,12 @@ def timski(igrac):
     put = PUTANJA[sport]
     out = {"ime": igrac["ime"], "sport": sport}
 
-    sportista = get(f"{WEB}/sports/{put}/athletes/{pid}").get("athlete", {})
-    tim = sportista.get("team") or {}
-    out["tim"] = tim.get("displayName")
-    tid = tim.get("id")
+    # Klub: iz sastava gde smo igrača našli (pouzdano); inače iz profila (ume da bude zastareo)
+    if igrac.get("tim_id"):
+        out["tim"], tid = igrac.get("tim"), igrac["tim_id"]
+    else:
+        tim = get(f"{WEB}/sports/{put}/athletes/{pid}").get("athlete", {}).get("team") or {}
+        out["tim"], tid = tim.get("displayName"), tim.get("id")
 
     try:
         pregled = get(f"{WEB}/sports/{put}/athletes/{pid}/overview")
@@ -108,15 +111,26 @@ def timski(igrac):
     if dogadjaji:
         e = max(dogadjaji, key=lambda x: sat(x.get("gameDate")) or datetime.min.replace(tzinfo=timezone.utc))
         vrednosti = dict(zip(imena, po_mecu[e["id"]]))
+        # Ako je igrao za drugi klub nego što profil kaže, uzmi klub sa same utakmice
+        ev_tim = e.get("team") or {}
+        if ev_tim.get("id") and str(ev_tim["id"]) != str(tid):
+            tid = str(ev_tim["id"])
+            try:
+                out["tim"] = get(f"{SITE}/{put}/teams/{tid}")["team"]["displayName"]
+            except Exception:
+                out["tim"] = ev_tim.get("displayName") or ev_tim.get("abbreviation") or out["tim"]
         protivnik = (e.get("opponent") or {}).get("displayName", "?")
         moj = out["tim"] or (e.get("team") or {}).get("abbreviation", "")
         if e.get("atVs") == "@":
             mec = f"{protivnik} {e.get('homeTeamScore')}:{e.get('awayTeamScore')} {moj}"
         else:
             mec = f"{moj} {e.get('homeTeamScore')}:{e.get('awayTeamScore')} {protivnik}"
-        glavne = [{"l": NAZIVI[k], "v": vrednosti[k]} for k in GLAVNE[sport] if k in vrednosti]
+        kljucevi = GLAVNE[sport]
+        if "saves" in vrednosti:  # golman
+            kljucevi = [k for k in ("saves", "goalsConceded", "shotsFaced") if k in vrednosti] or kljucevi
+        glavne = [{"l": NAZIVI.get(k, k), "v": vrednosti[k]} for k in kljucevi if k in vrednosti]
         ostalo = [{"l": NAZIVI.get(k, k), "v": v} for k, v in vrednosti.items()
-                  if k not in GLAVNE[sport] and k != "appearances"]
+                  if k not in kljucevi and k not in ("appearances", "cleanSheet")]
         if sport == "fudbal":
             ostalo = [o for o in ostalo if o["v"] not in ("0", "", None)]
         out["poslednja"] = {
@@ -291,7 +305,8 @@ def fudbal_srbi(lige):
             try:
                 for a in sastav(f"soccer/{liga}", t["team"]["id"]):
                     if je_srbin(a):
-                        nadjeni.append({"ime": a.get("displayName"), "sport": "fudbal", "espn_id": str(a.get("id"))})
+                        nadjeni.append({"ime": a.get("displayName"), "sport": "fudbal", "espn_id": str(a.get("id")),
+                                        "tim": t["team"].get("displayName"), "tim_id": str(t["team"]["id"])})
             except Exception:
                 continue
     return nadjeni
