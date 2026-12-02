@@ -1,5 +1,5 @@
 {
- "generisano": "2026-12-01T19:39:04.903104+00:00",
+ "generisano": "2026-12-02T15:55:20.387381+00:00",
  "sportisti": [
   {
    "ime": "Dušan Vlahović",
@@ -242,37 +242,37 @@
    "sport": "kosarka",
    "tim": "Houston Rockets",
    "poslednja": {
-    "datum": "2026-11-29T01:30:00.000+00:00",
+    "datum": "2026-12-02T01:30:00.000+00:00",
     "takmicenje": "NBA",
-    "mec": "Houston Rockets 131:93 Philadelphia 76ers",
+    "mec": "Houston Rockets 119:114 Toronto Raptors",
     "ishod": "pobeda",
     "uloga": "",
     "glavne": [
      {
       "l": "poena",
-      "v": "2"
+      "v": "8"
      },
      {
       "l": "skokova",
-      "v": "3"
+      "v": "1"
      },
      {
       "l": "asist.",
-      "v": "2"
+      "v": "0"
      },
      {
       "l": "minuta",
-      "v": "13"
+      "v": "12"
      }
     ],
     "ostalo": [
      {
       "l": "šut %",
-      "v": "33.3"
+      "v": "50.0"
      },
      {
       "l": "trojke %",
-      "v": "0.0"
+      "v": "50.0"
      },
      {
       "l": "slobodna %",
@@ -284,22 +284,22 @@
      },
      {
       "l": "ukradenih",
-      "v": "1"
+      "v": "2"
      },
      {
       "l": "faulova",
-      "v": "1"
+      "v": "3"
      },
      {
       "l": "izgubljenih",
-      "v": "0"
+      "v": "2"
      }
     ]
    },
    "sledeca": {
-    "datum": "2026-12-02T01:30:00.000+00:00",
+    "datum": "2026-12-06T20:30Z",
     "takmicenje": "NBA",
-    "mec": "Houston Rockets - Toronto Raptors"
+    "mec": "Houston Rockets - Phoenix Suns"
    }
   },
   {
@@ -307,64 +307,64 @@
    "sport": "kosarka",
    "tim": "Miami Heat",
    "poslednja": {
-    "datum": "2026-11-22T23:00:00.000+00:00",
+    "datum": "2026-12-02T00:30:00.000+00:00",
     "takmicenje": "NBA",
-    "mec": "Miami Heat 123:113 Oklahoma City Thunder",
+    "mec": "Miami Heat 105:100 Atlanta Hawks",
     "ishod": "pobeda",
     "uloga": "",
     "glavne": [
      {
       "l": "poena",
-      "v": "15"
+      "v": "1"
      },
      {
       "l": "skokova",
-      "v": "8"
+      "v": "2"
      },
      {
       "l": "asist.",
-      "v": "3"
+      "v": "0"
      },
      {
       "l": "minuta",
-      "v": "19"
+      "v": "5"
      }
     ],
     "ostalo": [
      {
       "l": "šut %",
-      "v": "50.0"
+      "v": "0.0"
      },
      {
       "l": "trojke %",
-      "v": "50.0"
+      "v": "0.0"
      },
      {
       "l": "slobodna %",
-      "v": "100.0"
+      "v": "50.0"
      },
      {
       "l": "blokada",
-      "v": "1"
+      "v": "0"
      },
      {
       "l": "ukradenih",
-      "v": "1"
+      "v": "0"
      },
      {
       "l": "faulova",
-      "v": "2"
+      "v": "3"
      },
      {
       "l": "izgubljenih",
-      "v": "3"
+      "v": "1"
      }
     ]
    },
    "sledeca": {
-    "datum": "2026-12-02T00:30:00.000+00:00",
+    "datum": "2026-12-04T00:30Z",
     "takmicenje": "NBA",
-    "mec": "Miami Heat - Atlanta Hawks"
+    "mec": "Miami Heat - Washington Wizards"
    }
   },
   {
