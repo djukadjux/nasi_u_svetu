@@ -2,6 +2,8 @@ Otkriveno (fudbal): 123
 Otkriveno (NBA): 2
 Otkriveno (tenis): 4
 Otkriveno (Evroliga): 22
-Otkriveno (Evrokup): 11
-Ukupno 163 sportista, grešaka: 0
+  Evroliga: statistika za 16 od 22 igrača
+Otkriveno (Evrokup): 14
+  Evrokup: statistika za 13 od 14 igrača
+Ukupno 166 sportista, grešaka: 0
 Sačuvano u data/latest.json
