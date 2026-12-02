@@ -1,9 +1,5 @@
 Otkriveno (fudbal): 123
 Otkriveno (NBA): 2
-Otkriveno (tenis): 0
-GREŠKA Luka Djuric: HTTPError('500 Server Error: Internal Server Error for url: https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/132794/schedule?fixture=true')
-GREŠKA Vaso Vasic: HTTPError('500 Server Error: Internal Server Error for url: https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/132584/schedule?fixture=true')
-GREŠKA Stefan Vukic: HTTPError('500 Server Error: Internal Server Error for url: https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/132775/schedule?fixture=true')
-GREŠKA Stefan Visic: HTTPError('500 Server Error: Internal Server Error for url: https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/132690/schedule?fixture=true')
-Ukupno 129 sportista, grešaka: 4
+Otkriveno (tenis): 4
+Ukupno 130 sportista, grešaka: 0
 Sačuvano u data/latest.json
