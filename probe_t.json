@@ -1,0 +1,81 @@
+{
+ "web": {
+  "status": 200,
+  "keys": [
+   "id",
+   "uid",
+   "type",
+   "firstName",
+   "lastName",
+   "displayName",
+   "fullName",
+   "debutYear",
+   "links",
+   "active",
+   "statsSummary",
+   "displayHeight",
+   "displayWeight",
+   "displayDOB",
+   "age",
+   "displayExperience",
+   "hand"
+  ],
+  "country_fields": {}
+ },
+ "core": {
+  "status": 200,
+  "keys": [
+   "$ref",
+   "id",
+   "uid",
+   "type",
+   "firstName",
+   "lastName",
+   "fullName",
+   "displayName",
+   "shortName",
+   "weight",
+   "displayWeight",
+   "height",
+   "displayHeight",
+   "age",
+   "dateOfBirth",
+   "debutYear",
+   "links",
+   "birthPlace",
+   "hand",
+   "linked",
+   "statistics",
+   "experience",
+   "active"
+  ],
+  "country_fields": {
+   "dateOfBirth": "1987-05-22T07:00Z",
+   "birthPlace": {
+    "summary": "Belgrade, Serbia"
+   }
+  }
+ },
+ "core_wta_rank": {
+  "status": 200,
+  "keys": [
+   "count",
+   "pageIndex",
+   "pageSize",
+   "pageCount",
+   "items"
+  ],
+  "country_fields": {}
+ },
+ "rank": {
+  "status": 200,
+  "keys": [
+   "current",
+   "previous",
+   "points",
+   "trend",
+   "athlete"
+  ],
+  "country_fields": {}
+ }
+}
