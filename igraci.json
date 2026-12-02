@@ -1,6 +1,43 @@
 {
- "_uputstvo": "Novog sportistu nadji komandom: python sportisti_jutro.py --nadji \"Ime Prezime\" i dodaj red u 'sportisti'. sport: fudbal, kosarka (NBA) ili tenis (ATP). NBA igraci iz Srbije se dodaju i sami ('automatski_nba'); ako nekog automatski dodatog ne zelis, upisi njegov espn_id u 'iskljuci'.",
- "automatski_nba": true,
+ "_uputstvo": "Sajt sam pronalazi srpske igrace u ligama ispod (fudbal), u NBA i na ATP/WTA rang listama. Ovde rucno dodaj samo one koje automatika ne nadje (npr. igraci u ligama koje nisu na spisku). Novog nadji komandom: python sportisti_jutro.py --nadji \"Ime Prezime\". Ako nekog automatski nadjenog ne zelis, upisi njegov espn_id u 'iskljuci'. Za dodavanje lige upisi ESPN oznaku lige u fudbal_lige (npr. \"mex.1\").",
+ "automatski": {
+  "fudbal_lige": [
+   "eng.1",
+   "eng.2",
+   "esp.1",
+   "esp.2",
+   "ita.1",
+   "ita.2",
+   "ger.1",
+   "ger.2",
+   "fra.1",
+   "fra.2",
+   "por.1",
+   "ned.1",
+   "bel.1",
+   "tur.1",
+   "ksa.1",
+   "gre.1",
+   "rus.1",
+   "aut.1",
+   "sui.1",
+   "sco.1",
+   "den.1",
+   "usa.1",
+   "chn.1",
+   "jpn.1",
+   "cyp.1",
+   "rou.1",
+   "swe.1",
+   "nor.1",
+   "isr.1"
+  ],
+  "nba": true,
+  "tenis": [
+   "atp",
+   "wta"
+  ]
+ },
  "iskljuci": [],
  "sportisti": [
   {
