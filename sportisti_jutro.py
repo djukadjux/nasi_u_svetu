@@ -94,7 +94,10 @@ def timski(igrac):
     out["tim"] = tim.get("displayName")
     tid = tim.get("id")
 
-    pregled = get(f"{WEB}/sports/{put}/athletes/{pid}/overview")
+    try:
+        pregled = get(f"{WEB}/sports/{put}/athletes/{pid}/overview")
+    except requests.HTTPError:
+        pregled = {}  # ESPN nema pregled (npr. igrač bez nastupa u sezoni)
 
     # Poslednji nastup iz "Recent Games"
     gl = pregled.get("gameLog") or {}
@@ -310,15 +313,31 @@ def nba_srbi():
 
 
 def tenis_srbi(lige):
+    """Rang liste nemaju državu, pa proveravamo profil svakog igrača sa liste."""
     nadjeni = []
     for liga in lige:
         try:
-            for pid, r in rang_lista(liga).items():
-                if je_srbin(r["_athlete"]):
-                    nadjeni.append({"ime": r["_athlete"].get("displayName"), "sport": "tenis",
-                                    "liga": liga, "espn_id": pid})
+            lista = rang_lista(liga)
         except Exception as e:
             print(f"  rang lista {liga} nedostupna: {e!r}")
+            continue
+
+        def provera(stavka):
+            pid, r = stavka
+            if je_srbin(r["_athlete"]):
+                return pid, r["_athlete"]
+            try:
+                profil = get(f"{WEB}/sports/tennis/{liga}/athletes/{pid}").get("athlete", {})
+                return (pid, profil) if je_srbin(profil) else None
+            except Exception:
+                return None
+
+        with ThreadPoolExecutor(max_workers=8) as ex:
+            for rez in ex.map(provera, lista.items()):
+                if rez:
+                    pid, a = rez
+                    nadjeni.append({"ime": a.get("displayName") or lista[pid]["_athlete"].get("displayName"),
+                                    "sport": "tenis", "liga": liga, "espn_id": pid})
     return nadjeni
 
 
