@@ -365,14 +365,6 @@ def el_ime(sirovo):
     return " ".join(w.capitalize() for w in sirovo.split())
 
 
-def el_minuti(m):
-    try:
-        mm, ss = str(m).split(":")
-        return str(round(int(mm) + int(ss) / 60))
-    except Exception:
-        return None
-
-
 def evroliga(kodovi, iskljuci):
     rezultati = []
     for kod in kodovi:
@@ -403,11 +395,16 @@ def evroliga(kodovi, iskljuci):
         boxovi = {}
 
         def box(gc):
+            """Statistika igrača sa utakmice: {šifra igrača: stats}."""
             if gc not in boxovi:
+                boxovi[gc] = {}
                 try:
-                    boxovi[gc] = get(f"https://live.euroleague.net/api/Boxscore?gamecode={gc}&seasoncode={sezona}")
+                    j = get(f"{EL}/v3/competitions/{kod}/seasons/{sezona}/games/{gc}/stats")
+                    for strana in ("local", "road"):
+                        for pl in (j.get(strana) or {}).get("players", []):
+                            boxovi[gc][((pl.get("player") or {}).get("person") or {}).get("code")] = pl.get("stats") or {}
                 except Exception:
-                    boxovi[gc] = None
+                    pass
             return boxovi[gc]
 
         for osoba, klub in igraci:
@@ -416,42 +413,40 @@ def evroliga(kodovi, iskljuci):
                    "liga": naziv, "auto": True}
             moje = [g for g in utakmice if kc in ((g.get("local") or {}).get("club", {}).get("code"),
                                                    (g.get("road") or {}).get("club", {}).get("code"))]
-            odigrane = sorted([g for g in moje if g.get("played")], key=lambda g: g.get("utcDate", ""), reverse=True)
-            for g in odigrane[:4]:  # poslednja utakmica u kojoj je igrao
-                b = box(g["gameCode"])
-                red = None
-                for tim in (b or {}).get("Stats", []):
-                    for pl in tim.get("PlayersStats", []):
-                        if pl.get("Player_ID", "").strip().lstrip("P") == osoba.get("code"):
-                            red = pl
-                if not red or not el_minuti(red.get("Minutes")):
+            odigrane = sorted([g for g in moje if g.get("played")], key=lambda g: g.get("utcDate") or g.get("date") or "",
+                              reverse=True)
+            for g in odigrane[:8]:  # poslednja utakmica u kojoj je igrao
+                st = box(g["gameCode"]).get(osoba.get("code"))
+                if not st or not st.get("timePlayed"):
                     continue
+                n = lambda k: str(int(st.get(k) or 0))
                 dom, gost = g["local"], g["road"]
                 pobeda = (dom["score"] > gost["score"]) == (dom["club"]["code"] == kc)
                 out["poslednja"] = {
                     "datum": g.get("utcDate"), "takmicenje": naziv,
                     "mec": f"{dom['club']['name']} {dom['score']}:{gost['score']} {gost['club']['name']}",
                     "ishod": "pobeda" if pobeda else "poraz",
-                    "uloga": "starter" if red.get("IsStarter") else "",
-                    "glavne": [{"l": "poena", "v": str(red.get("Points"))},
-                               {"l": "skokova", "v": str(red.get("TotalRebounds"))},
-                               {"l": "asist.", "v": str(red.get("Assistances"))},
-                               {"l": "PIR", "v": str(red.get("Valuation"))}],
-                    "ostalo": [{"l": "minuta", "v": el_minuti(red.get("Minutes"))},
-                               {"l": "dvojke", "v": f"{red.get('FieldGoalsMade2')}/{red.get('FieldGoalsAttempted2')}"},
-                               {"l": "trojke", "v": f"{red.get('FieldGoalsMade3')}/{red.get('FieldGoalsAttempted3')}"},
-                               {"l": "slobodna", "v": f"{red.get('FreeThrowsMade')}/{red.get('FreeThrowsAttempted')}"},
-                               {"l": "ukradenih", "v": str(red.get("Steals"))},
-                               {"l": "izgubljenih", "v": str(red.get("Turnovers"))},
-                               {"l": "blokada", "v": str(red.get("BlocksFavour"))}],
+                    "uloga": "starter" if st.get("startFive") else "",
+                    "glavne": [{"l": "poena", "v": n("points")}, {"l": "skokova", "v": n("totalRebounds")},
+                               {"l": "asist.", "v": n("assistances")}, {"l": "PIR", "v": n("valuation")}],
+                    "ostalo": [{"l": "minuta", "v": str(round((st.get("timePlayed") or 0) / 60))},
+                               {"l": "dvojke", "v": f"{n('fieldGoalsMade2')}/{n('fieldGoalsAttempted2')}"},
+                               {"l": "trojke", "v": f"{n('fieldGoalsMade3')}/{n('fieldGoalsAttempted3')}"},
+                               {"l": "slobodna", "v": f"{n('freeThrowsMade')}/{n('freeThrowsAttempted')}"},
+                               {"l": "ukradenih", "v": n("steals")}, {"l": "izgubljenih", "v": n("turnovers")},
+                               {"l": "blokada", "v": n("blocksFavour")}, {"l": "+/-", "v": n("plusMinus")}],
                 }
                 break
-            buduce = sorted([g for g in moje if not g.get("played") and g.get("utcDate")], key=lambda g: g["utcDate"])
+            sada_iso = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M")
+            buduce = sorted([g for g in moje if not g.get("played") and (g.get("utcDate") or "") >= sada_iso],
+                            key=lambda g: g["utcDate"])
             if buduce:
                 g = buduce[0]
                 out["sledeca"] = {"datum": g["utcDate"], "takmicenje": naziv,
                                   "mec": f"{g['local']['club']['name']} - {g['road']['club']['name']}"}
             rezultati.append(out)
+        print(f"  {naziv}: statistika za {sum(1 for r in rezultati if r.get('liga') == naziv and r.get('poslednja'))}"
+              f" od {len(igraci)} igrača")
     return rezultati
 
 
