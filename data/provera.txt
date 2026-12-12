@@ -1,8 +1,9 @@
-Provera 2026-12-11T10:28:42.410912+00:00
+Provera 2026-12-12T04:24:06.004873+00:00
 Aleksandar Mitrović: klub 'Al-Rayyan SC' ne igra 'Hungary - Serbia', sledeća uklonjena
 Miodrag Pivas: klub 'Newcastle United U21' ne igra 'Ipswich Town - Newcastle United', sledeća uklonjena
 Mirko Topic: nije igrao više od godinu dana (2025-11-25), stara utakmica sklonjena
 Vojin Serafimovic: nije igrao više od godinu dana (2024-09-10), stara utakmica sklonjena
+Filip Matijasevic: klub 'RB Salzburg' ne igra 'Bayern Munich II - FC Liefering', sledeća uklonjena
 Milan Rodic: nije igrao više od godinu dana (2025-09-27), stara utakmica sklonjena
 Dejan Joveljic: klub 'Seattle Sounders FC' ne igra 'Houston Dynamo FC - Sporting Kansas City', sledeća uklonjena
 Dušan Stevanovic: nije igrao više od godinu dana (2024-12-19), stara utakmica sklonjena
