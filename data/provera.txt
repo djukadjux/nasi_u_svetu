@@ -1,9 +1,12 @@
-Provera 2026-12-20T06:43:11.005161+00:00
+Provera 2026-12-20T22:37:27.396114+00:00
 Miodrag Pivas: klub 'Newcastle United U21' ne igra 'Newcastle United - Manchester City', sledeća uklonjena
 Mirko Topic: nije igrao više od godinu dana (2025-11-25), stara utakmica sklonjena
 Vojin Serafimovic: nije igrao više od godinu dana (2024-09-10), stara utakmica sklonjena
+Marko Ilic: klub 'KV Kortrijk' ne igra 'Brisbane Roar FC - Perth Glory FC', sledeća uklonjena
+Marko Ilic: promena kluba Brisbane Roar FC -> KV Kortrijk
 Milan Rodic: nije igrao više od godinu dana (2025-09-27), stara utakmica sklonjena
 Dejan Joveljic: klub 'Seattle Sounders FC' ne igra 'Houston Dynamo FC - Sporting Kansas City', sledeća uklonjena
+Zlatan Alomerovic: klub 'AEK Larnaca' ne igra 'Levski Sofia - Zaglebie Lubin', sledeća uklonjena
 Dušan Stevanovic: nije igrao više od godinu dana (2024-12-19), stara utakmica sklonjena
 Nemanjic Glavcic: nije igrao više od godinu dana (2025-12-07), stara utakmica sklonjena
 Ivan Milosavljevic: nije igrao više od godinu dana (2025-10-19), stara utakmica sklonjena
